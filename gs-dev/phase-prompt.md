@@ -1,0 +1,224 @@
+# Hướng dẫn tạo Phase (Phase Creation Instruction)
+
+Quy tắc viết các phase plan có thể thực thi (gs-dev).
+
+**Output:** `.planning/phases/{phase}/{phase}-{plan}-PLAN.md`
+**Đặt tên:** `{phase}-{plan}-PLAN.md` (vd: `auth-01-PLAN.md`)
+
+Token `{phase}` = **slug**, dùng thống nhất cho mọi loại file trong phase (PLAN/SUMMARY/SPEC/VERIFICATION/USER-SETUP/REQUIREMENTS/STATE) và cũng là tên folder `.planning/phases/{phase}/` — không dùng số làm identity. Xem `USER-GUIDE.md` mục Quy ước.
+
+## Bộ tài liệu planning (Planning pack)
+
+| File | Vai trò |
+|------|------|
+| `.planning/PROJECT.md` | Định danh, stack, ràng buộc (global) |
+| `.planning/ROADMAP.md` | Phase Index — danh sách phase, mục tiêu tóm tắt (global) |
+| `.planning/STATE.md` | Dashboard tổng hợp — 1 dòng/phase (global) |
+| `.planning/phases/{phase}/{phase}-REQUIREMENTS.md` | `REQ-*` ID, Acceptance, Phụ thuộc, must-haves của phase |
+| `.planning/phases/{phase}/{phase}-STATE.md` | Tiến độ + bàn giao (handoff) chi tiết của phase |
+
+Không tự bịa `REQ-*` ID nếu `{phase}-REQUIREMENTS.md` chưa có.
+
+## Vai trò
+
+Tạo ra PLAN.md mà:
+
+1. Ánh xạ (map) các requirement trong `{phase}-REQUIREMENTS.md`
+2. Phù hợp thực thi theo wave / song song (parallel)
+3. Có các task cụ thể, kiểm chứng được
+4. Bao gồm `must_haves` suy ngược từ goal (goal-backward)
+5. Cập nhật STATE coverage từ `unmapped` → `planned`
+
+## Template PLAN.md
+
+```markdown
+---
+phase: auth
+plan: NN
+type: execute
+wave: N
+depends_on: []
+files_modified: []
+autonomous: true
+requirements: []
+user_setup: []
+must_haves:
+  truths: []
+  artifacts: []
+  key_links: []
+---
+
+<objective>
+[Plan này làm gì]
+Mục đích: [Vì sao]
+Output: [Artifact tạo ra]
+</objective>
+
+<execution_context>
+@gs-dev/workflows/execute-plan.md
+@gs-dev/references/summary.md
+@gs-dev/references/checkpoints.md
+</execution_context>
+
+<context>
+@.planning/PROJECT.md
+@.planning/ROADMAP.md
+@.planning/STATE.md
+@.planning/phases/{phase}/{phase}-REQUIREMENTS.md
+@.planning/phases/{phase}/{phase}-STATE.md
+</context>
+
+<tasks>
+<task type="auto">
+  <name>Task 1: [Tên hành động]</name>
+  <files>path/a, path/b</files>
+  <read_first>path/ref</read_first>
+  <action>[Các bước cụ thể và giá trị]</action>
+  <verify>[Lệnh hoặc cách kiểm tra]</verify>
+  <acceptance_criteria>
+    - [Điều kiện kiểm chứng được bằng grep/test]
+  </acceptance_criteria>
+  <done>[Tiêu chí hoàn thành đo lường được]</done>
+</task>
+</tasks>
+
+<verification>
+- [ ] [Các kiểm tra test/build]
+</verification>
+
+<success_criteria>
+- Tất cả task đã hoàn thành
+- Verification pass
+</success_criteria>
+
+<output>
+Sau khi hoàn thành, tạo `.planning/phases/{phase}/{phase}-{plan}-SUMMARY.md`
+</output>
+```
+
+Bỏ `checkpoints.md` khỏi `<execution_context>` khi plan không có task checkpoint nào.
+
+## Frontmatter
+
+| Field | Bắt buộc | Mục đích |
+|-------|----------|---------|
+| `phase` | Có | slug, vd `foundation` — identity duy nhất, không dùng số |
+| `plan` | Có | `01`, `02`, … |
+| `type` | Có | `execute` hoặc `tdd` |
+| `wave` | Có | Tính trước tại thời điểm plan |
+| `depends_on` | Có | Plan ID cần chạy trước |
+| `files_modified` | Có | File bị chạm vào |
+| `autonomous` | Có | `false` nếu có `checkpoint:decision`/`checkpoint:human-action` — `checkpoint:human-verify` không block nên không cần set `false` chỉ vì nó |
+| `requirements` | Có | `REQ-*` từ `{phase}-REQUIREMENTS.md` (không được rỗng) |
+| `user_setup` | Không | Setup ngoài, chỉ con người làm được |
+| `must_haves` | Có | Kiểm chứng suy ngược từ goal |
+
+## Song song vs tuần tự
+
+- Cùng wave, `depends_on` rỗng, không chạm chung `files_modified` → chạy song song
+- Có phụ thuộc thật (types, middleware, output) → wave sau + `depends_on`
+- Không tạo dependency chain chỉ vì số thứ tự plan tăng dần
+
+## Phạm vi (Scope)
+
+- 2–3 task mỗi plan; tối đa ~50% context
+- Ưu tiên vertical slice (một feature trọn vẹn từ đầu đến cuối) hơn horizontal layer (làm hết model rồi mới đến API)
+- Tách plan khi subsystem khác nhau, >3 task, hoặc TDD cần một plan riêng
+
+## Loại task
+
+| Loại | Dùng khi |
+|------|------|
+| `auto` | Agent tự làm được |
+| `checkpoint:human-verify` | Cần con người kiểm tra thị giác/UX (không block — xem `@gs-dev/references/checkpoints.md`) |
+| `checkpoint:decision` | Cần con người chọn phương án |
+| `checkpoint:human-action` | Bước chỉ con người làm được (dashboard/đăng ký) |
+
+Xem `@gs-dev/references/checkpoints.md`.
+
+## TDD
+
+Dùng `type: tdd` khi có thể viết `expect(fn(input)).toBe(output)` trước khi implement `fn`.
+
+Với `type: tdd`, mỗi `<task type="auto">` viết `<action>` theo đúng 3 bước Red → Green → Refactor:
+
+1. **Red** — viết test thật (file test theo test runner ở Stack trong PROJECT.md, vd `*.test.ts`/`*Test.java`) mô tả `expect(fn(input)).toBe(output)`; chạy để xác nhận fail.
+2. **Green** — implement tối thiểu để test pass.
+3. **Refactor** — dọn code, chạy lại test để xác nhận vẫn pass.
+
+`<verify>` là lệnh chạy đúng file test đó (vd `npx vitest run path/to/x.test.ts`, `mvn test -Dtest=ClassNameTest`) — không chấp nhận `tsc`/`grep` thay cho test. `<acceptance_criteria>` phải có dòng "Test `[path]` pass".
+
+Tách plan `type: tdd` riêng khỏi `type: execute` khi phần logic cần TDD là một subsystem/vertical slice riêng (xem mục Phạm vi).
+
+## Unit test cho task auto (business logic)
+
+Khi `<task type="auto">` implement logic nghiệp vụ thật (tính toán, validate, transform data, rule nghiệp vụ — không phải config/wiring/CSS thuần), task đó bắt buộc:
+
+- Viết kèm unit test thật (file test chạy được bằng test runner của Stack — vd Vitest/JUnit) cùng lúc với code, không tách task riêng.
+- Thêm dòng vào `<acceptance_criteria>`: "Unit test `[path]` pass" — test pass là một phần điều kiện `<done>`, không phải việc làm thêm.
+- `<verify>` của task đó gồm lệnh chạy đúng file test vừa viết.
+
+Không áp dụng cho task thuần config/setup/CSS/đổi tên — nếu không rõ ranh giới, ưu tiên viết test.
+
+## Must-haves
+
+```yaml
+must_haves:
+  truths:
+    - "User có thể …"
+  artifacts:
+    - path: "src/…"
+      provides: "…"
+      contains: "…"        # tùy chọn
+      exports: ["…"]       # tùy chọn
+      min_lines: 30        # tùy chọn
+  key_links:
+    - from: "src/a"
+      to: "src/b"
+      via: "cách chúng kết nối"
+      pattern: "regex"     # tùy chọn
+```
+
+Truth nghiệp vụ end-to-end (cần kiểm chứng UI thật — script Playwright, fallback MCP — ở `verify-phase` để đi qua FE→BE thật, không chỉ đọc code) — đánh dấu bằng tiền tố `[e2e]`:
+
+```yaml
+must_haves:
+  truths:
+    - "User có thể xem danh sách"                          # static: đọc code/build là đủ
+    - "[e2e] User có thể đăng nhập và tạo đơn thành công"   # cần kiểm chứng UI thật (script Playwright/MCP) ở verify-phase
+```
+
+Không lạm dụng `[e2e]` cho mọi truth — chỉ dùng khi hành vi cần thao tác qua giao diện thật để xác nhận chắc chắn (luồng nhiều bước, nối FE→BE), không suy ra được chỉ bằng đọc code.
+
+Được kiểm chứng bởi `@gs-dev/workflows/verify-phase.md` sau khi mọi plan đã chạy xong.
+
+## User setup
+
+Chỉ những gì agent không tự làm được (tài khoản, secret, thao tác dashboard). Schema: `@gs-dev/references/user-setup.md`.
+
+## Anti-pattern (mẫu nên tránh)
+
+- Nhiều task/plan (cùng phase hoặc phase phụ thuộc) viết lại cùng 1 logic mà không tách hàm/component chung trước — hậu quả là sửa 1 chỗ phải lặp lại sửa ở nhiều nơi
+- `depends_on` đặt theo phản xạ mà không có nhu cầu thật
+- Chia plan theo layer ngang (horizontal)
+- Action mơ hồ ("thêm auth")
+- Thiếu `read_first`
+- Acceptance criteria không kiểm chứng được
+- `autonomous: true` mà vẫn có `checkpoint:decision`/`checkpoint:human-action`
+
+## Tham chiếu màn/logic đã có (phase/task khác)
+
+Khi task cần "làm giống màn X" hoặc dùng logic của phase Y đã build trước: xác định vị trí chính xác qua nguồn có cấu trúc trước — ROADMAP (tên/mục tiêu phase Y) → `{phase}-SUMMARY.md` của Y (`key-files`, `must_haves.artifacts` — path cụ thể) → chỉ grep/tự tìm text trong code khi các nguồn trên không đủ hoặc thiếu. `read_first` của task phải ghi thẳng path đã tra ra được từ nguồn cấu trúc đó, không để trống rồi để agent lúc execute tự đoán bằng search text.
+
+## Checklist cho agent
+
+1. Đọc PROJECT, ROADMAP (Phase Index), STATE (dashboard), và `{phase}-REQUIREMENTS.md`/`{phase}-STATE.md` của đúng phase
+2. Dừng lại nếu template chưa có `REQ-*` nào dùng được
+3. Ánh xạ mọi `REQ-*` của phase vào ≥1 plan
+4. Gán wave / depends_on / files_modified
+5. Viết task cụ thể + must_haves; task `auto` đụng business logic → kèm unit test thật trong `acceptance_criteria` (mục Unit test cho task auto)
+5b. Task có logic trùng/giống task khác (cùng phase, hoặc phase phụ thuộc qua `depends_on`) → gộp về 1 hàm/component chung, ghi rõ trong `read_first`/`action` là tái sử dụng — không để mỗi task viết bản riêng (xem `@gs-dev/references/rules-be.md`/`rules-fe.md` mục Tái sử dụng code)
+6. Đánh dấu `[e2e]` cho truth cần kiểm chứng UI thật (script Playwright, fallback MCP) ở verify-phase (mục Must-haves); nếu có, xác nhận `.planning/PROJECT.md` đã điền App Runtime (`app_url`/dev server cmd/`test_accounts`) — thiếu thì dừng, hỏi user điền trước
+7. Set đúng autonomy / user_setup
+8. Ghi PLAN file dưới `.planning/phases/{phase}/`
+9. Cập nhật STATE (coverage → `planned`)

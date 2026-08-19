@@ -1,0 +1,88 @@
+# Workflow: Explore Requirement
+
+Biến một yêu cầu — có thể chỉ là 1 dòng text thô, chưa có phase tương ứng — thành phase có `REQ-*` rõ ràng, kiểm chứng được, qua đối thoại với user. Cũng dùng để làm rõ `REQ-*` còn mơ hồ của một phase đã tồn tại. Cả hai trường hợp đều xong trước khi giao cho `plan-phase`, để nó không phải đoán mò.
+
+## Input
+
+- Yêu cầu thô: 1 dòng text mô tả ý tưởng/tính năng — dùng khi **chưa có phase** tương ứng trong ROADMAP
+- Phase (slug) — dùng khi **phase đã tồn tại** (có trong ROADMAP Phase Index) nhưng `REQ-*` trong `{phase}-REQUIREMENTS.md` còn mơ hồ
+- `.planning/PROJECT.md`, `ROADMAP.md` (Phase Index), `STATE.md` (dashboard)
+- `.planning/phases/{phase}/{phase}-REQUIREMENTS.md`, `{phase}-STATE.md` (nếu phase đã tồn tại)
+- `@gs-dev/references/roadmap.md` (template Phase Index — chỉ cần khi tạo phase mới)
+- `@gs-dev/references/requirements.md` (template per-phase — chỉ cần khi tạo phase mới)
+- `@gs-dev/references/phase-state.md` (template per-phase — chỉ cần khi tạo phase mới)
+- `@gs-dev/references/optional/spec.md` (template output)
+- `@gs-dev/references/state.md` (hợp đồng section dashboard — chỉ cần khi tạo phase mới)
+
+## Khi nào chạy
+
+- User gọi kèm 1 dòng mô tả chưa ứng với phase nào trong ROADMAP → chạy **Mode: tạo phase mới**, rồi tiếp luôn **Mode: làm rõ phase**
+- Phase đã có trong ROADMAP Phase Index nhưng dòng `REQ-*` của nó (trong `{phase}-REQUIREMENTS.md`) mơ hồ/placeholder (`[…]`), không có **Acceptance** kiểm chứng được, hoặc mâu thuẫn nhau → chạy thẳng **Mode: làm rõ phase**
+- Bỏ qua nếu mọi `REQ-*` liên quan đã có Acceptance cụ thể, kiểm chứng được — đi thẳng tới `plan-phase`
+
+## Mode: tạo phase mới
+
+Chỉ chạy khi input là yêu cầu thô, chưa có phase tương ứng.
+
+1. Đọc PROJECT, ROADMAP (Phase Index), STATE (dashboard) hiện có — đọc bản **mới nhất từ nhánh đích** (không dùng bản cache cũ trong branch đang làm) để tránh trùng slug với phase người khác vừa tạo ở branch/PR khác.
+2. Từ dòng text, tự đề xuất: **slug** phase (vd `auth` — không dùng số), tên hiển thị, một câu Mục tiêu tóm tắt, và **đúng 1** `REQ-[AREA]-01` placeholder mô tả sát yêu cầu thô nhất có thể (chưa cần Acceptance — việc đó thuộc Mode làm rõ phase).
+3. Hỏi user qua `AskUserQuestion` (1 lượt) để chốt trước khi ghi gì vào ROADMAP:
+   - Slug + tên hiển thị (giữ đề xuất / sửa) — slug phải **unique**: so khớp với tên các folder hiện có dưới `.planning/phases/`; trùng → đổi slug ngay, không tự ý thêm hậu tố ngầm
+   - Thứ tự hiển thị trong Phase Index (mặc định: cuối danh sách / vị trí khác do user chỉ định — cột này thuần hiển thị, không phải identity)
+   - Phụ thuộc (mặc định: phase liền trước theo Thứ tự đã chọn / phase khác do user chọn theo slug / không phụ thuộc)
+4. Ghi ROADMAP theo `@gs-dev/references/roadmap.md`: chỉ **append** 1 dòng vào Phase Index — không insert giữa, không sửa dòng phase khác.
+5. Tạo thư mục `.planning/phases/{phase}/`; ghi `{phase}-REQUIREMENTS.md` theo `@gs-dev/references/requirements.md`: Mục tiêu, Phụ thuộc (bằng slug), bảng Requirements (REQ placeholder từ bước 2), Gợi ý chia plan để trống, Phase must-haves để trống.
+6. Ghi `{phase}-STATE.md` theo `@gs-dev/references/phase-state.md`: Trạng thái phase `not_started`, bảng Trạng thái plan để trống, Bao phủ requirement với REQ placeholder (Coverage `unmapped`). Không gọi `update-state.md` ở bước này.
+7. Cập nhật trực tiếp `.planning/STATE.md` (dashboard global, không gọi `update-state.md`): append 1 dòng cho phase mới (`not_started`, Next action tóm tắt `—`, Blocker tóm tắt `—`).
+8. Chuyển sang **Mode: làm rõ phase** ngay với phase vừa tạo.
+
+## Mode: làm rõ phase
+
+Áp dụng cho cả phase vừa tạo ở Mode trên lẫn phase có sẵn từ trước.
+
+### Điều kiện tiên quyết
+
+1. Đọc PROJECT, ROADMAP (Phase Index), `{phase}-REQUIREMENTS.md`, `{phase}-STATE.md`.
+2. Liệt kê mọi `REQ-*` của phase còn thiếu Acceptance cụ thể/kiểm chứng được, hoặc còn placeholder chưa giải quyết, hoặc mâu thuẫn với `REQ-*` khác.
+3. Với mỗi cái, kiểm tra trước xem đã có trả lời chưa — ưu tiên tra theo nguồn cấu trúc đã ghi (ROADMAP: tên/mục tiêu phase liên quan; `{phase}-SUMMARY.md` của phase đó: `key-files`/`must_haves.artifacts`) trước khi tự `Explore`/`Grep` mò text tự do trong code. Nếu có rồi thì bỏ khỏi danh sách câu hỏi — trích dẫn nguồn câu trả lời (path cụ thể, không chỉ "đã có trong code").
+4. Nếu sau bước 3 không còn gì mơ hồ, dừng lại: không cần hỏi thêm, bàn giao thẳng cho `plan-phase`.
+
+### Các bước
+
+1. Nếu REQ đến từ **Mode: tạo phase mới** (chỉ có 1 dòng text gốc), bước đầu tiên luôn là hỏi mở: yêu cầu user nhập bản mô tả chi tiết hơn cho yêu cầu đó — đừng soạn câu hỏi cụ thể trước khi có bản mô tả này, vì 1 dòng text không đủ để hỏi trúng.
+2. Soạn câu hỏi mở cho các `REQ-*` còn mơ hồ: thiếu gì, có thể hiểu theo hai cách nào, phụ thuộc quyết định gì mà chỉ user mới quyết được. Nếu bản mô tả chi tiết lộ ra yêu cầu có nhiều phần độc lập, đề xuất tách thành nhiều `REQ-*` bổ sung vào bảng Requirements của phase, hỏi user xác nhận việc tách trước khi hỏi tiếp phần chi tiết từng REQ.
+3. Nếu sau khi tách, các nhóm `REQ-*` độc lập với nhau đủ lớn để mỗi nhóm là một khối việc riêng, phạm vi rõ, kích cỡ vừa phải (không vụn), gợi ý gom mỗi nhóm thành **một phase mới** thay vì giữ chung 1 phase. Hỏi user xác nhận qua `AskUserQuestion` (liệt kê từng nhóm đề xuất tách + gợi ý tên/mục tiêu phase) trước khi tách. Nếu user đồng ý:
+   - Với mỗi nhóm tách ra (trừ nhóm giữ lại ở phase hiện tại): áp dụng bước 3–7 của **Mode: tạo phase mới** (chốt slug/tên/thứ tự/phụ thuộc, append dòng ROADMAP Phase Index, tạo `{phase}-REQUIREMENTS.md`, tạo `{phase}-STATE.md`, append dòng dashboard STATE.md, tạo thư mục `.planning/phases/`) — chuyển nguyên `REQ-*` (kể cả phần đã làm rõ, nếu có) sang `{phase}-REQUIREMENTS.md` của phase mới, xóa khỏi bảng Requirements của phase hiện tại.
+   - Không tự chốt tên/mục tiêu/phụ thuộc của phase mới — vẫn qua xác nhận user như Mode tạo phase mới yêu cầu.
+   - Tiếp tục làm rõ (bước 4 trở đi dưới đây) chỉ cho phần REQ còn lại ở phase hiện tại. Các phase mới tách ra chưa được làm rõ — ghi rõ điều này vào STATE **Context cho lượt agent tiếp theo** (bước 9) để không bị bỏ quên, kèm việc mỗi phase mới cần chạy lại `explore-requirement.md` (Mode: làm rõ phase) riêng.
+   - Nếu user không đồng ý tách phase, giữ nguyên nhiều `REQ-*` trong 1 phase, tiếp tục như cũ.
+4. Hỏi qua `AskUserQuestion`, mỗi lượt tập trung một chủ đề (tối đa ~4 câu/lượt). Đặt option dựa trên cái có thể tra ra được — đừng đưa một câu đoán mò đội lốt option khi câu trả lời thật là "kiểm tra code."
+5. Ghi lại ngay từng câu trả lời vào đúng `REQ-*` tương ứng. Đừng để câu trả lời sớm bị cũ (stale) trong khi các lượt sau vẫn đang chạy.
+6. Lặp lại các lượt hỏi tới khi mọi `REQ-*` **của phase hiện tại** đã liệt kê có đủ **Current / Target / Acceptance** cụ thể (xem template `optional/spec.md`). Nếu user nói "đủ rồi, đi plan luôn" trước đó, dừng lại ở đó — không cố ép thêm độ chính xác vượt quá mức được yêu cầu.
+7. Ghi `.planning/phases/{phase}/{phase}-SPEC.md` theo `@gs-dev/references/optional/spec.md`, điền bằng các câu trả lời đã chốt — không để lại placeholder ở những requirement mà user đã trả lời.
+8. Nếu câu trả lời làm đổi scope, priority, tách/gộp REQ, hoặc loại trừ điều gì đó: cập nhật bảng Requirements + cột Acceptance trong `{phase}-REQUIREMENTS.md` cho phase, và ghi các mục bị loại trừ vào SPEC mục **Boundaries → Out of scope**.
+9. Chạy `@gs-dev/workflows/update-state.md` (event `explored`):
+   - Next action (trong `{phase}-STATE.md`) → `@gs-dev/workflows/plan-phase.md {phase}`
+   - Context cho lượt agent tiếp theo (trong `{phase}-STATE.md`) → ghi chú "`{phase}-SPEC.md` đã chốt, đọc nó trước khi plan". Nếu có phase mới tách ra ở bước 3 chưa làm rõ, ghi thêm danh sách các phase đó và nhắc chạy `explore-requirement.md` (Mode: làm rõ phase) cho từng cái.
+
+## Quy tắc
+
+- Không bao giờ trình bày một câu trả lời đoán mò như thể là quyết định của user — phải hỏi, không được giả định. Suy luận chưa xác thực nếu có ghi vào SPEC.md thì phải gắn nhãn rõ (tốt hơn: không ghi cho tới khi được xác nhận).
+- Slug/tên phase, phụ thuộc, Thứ tự hiển thị trong Phase Index: phải qua xác nhận của user (bước 3, Mode tạo phase mới) — không tự chốt rồi ghi thẳng.
+- Không hỏi lại điều mà codebase hoặc tài liệu sẵn có đã trả lời.
+- Mỗi lần chỉ hỏi một lượt; chờ phản hồi trước khi soạn lượt tiếp theo.
+- REQ mới chỉ được thêm trong phạm vi phase đang explore (kể cả phase vừa tạo ở Mode trên) — không đụng REQ của phase khác. Requirement mà user nêu ra nhưng rõ ràng thuộc phase khác thì đưa về `{phase}-REQUIREMENTS.md` của phase đó (sửa phase tương ứng), không nhét vào SPEC.md ngoài phạm vi.
+- Ngoại lệ duy nhất để tạo phase mới từ trong Mode làm rõ phase: bước 3 (tách phase vì nhóm REQ độc lập, đủ lớn) — và chỉ sau khi user xác nhận qua `AskUserQuestion`, không tự chốt.
+
+## Xong khi
+
+- [ ] (Nếu tạo phase mới) Phase đã có 1 dòng trong ROADMAP Phase Index, có `{phase}-REQUIREMENTS.md`, có `{phase}-STATE.md`, và có 1 dòng trong dashboard STATE.md
+- [ ] (Nếu tách thêm phase ở bước 3) Mỗi phase mới đã có đủ 4 điểm trên, và `{phase}-STATE.md` (Context cho lượt agent tiếp theo) đã ghi rõ các phase đó còn cần làm rõ riêng
+- [ ] Mọi `REQ-*` của phase hiện tại có Current / Target / Acceptance không còn placeholder (hoặc user đã chủ động chốt giữ nguyên)
+- [ ] `{phase}-SPEC.md` đã ghi
+- [ ] Bảng Requirements / cột Acceptance trong `{phase}-REQUIREMENTS.md` đã cập nhật ở chỗ đã làm rõ
+- [ ] `{phase}-STATE.md` next action trỏ tới `plan-phase`
+
+## Tiếp theo
+
+`@gs-dev/workflows/plan-phase.md {phase}` — `plan-phase` đọc `{phase}-SPEC.md` trước nếu có, và coi nó là nguồn chân lý cho scope/acceptance, ưu tiên hơn văn bản `{phase}-REQUIREMENTS.md`.

@@ -1,0 +1,69 @@
+# Workflow: Plan Phase
+
+Tạo các file `PLAN.md` có thể thực thi cho một phase.
+
+## Input
+
+- Phase (slug) (bắt buộc)
+- `@gs-dev/phase-prompt.md`
+- `@gs-dev/references/planner-prompt.md` (khi spawn planner subagent)
+- `.planning/PROJECT.md`, `ROADMAP.md` (Phase Index), `STATE.md` (dashboard)
+- `.planning/phases/{phase}/{phase}-REQUIREMENTS.md`, `{phase}-STATE.md`
+- `.planning/phases/{phase}/{phase}-SPEC.md` (nếu có — xem `@gs-dev/workflows/explore-requirement.md`)
+
+## Điều kiện tiên quyết
+
+1. Đọc PROJECT, ROADMAP (Phase Index), `{phase}-REQUIREMENTS.md`, `{phase}-STATE.md`. Nếu Trạng thái phase hiện tại là `not_started`, chạy `@gs-dev/workflows/update-state.md` để set Trạng thái phase → `planning` (không có event riêng — chỉ áp dụng rule "Luôn cập nhật"; đây là nơi transition `not_started`→`planning` xảy ra, dù phase có qua `explore-requirement` trước hay không).
+2. Nếu phase chưa có `REQ-*` ID nào dùng được, dừng lại và hỏi user điền `{phase}-REQUIREMENTS.md` (hoặc chạy init).
+3. Không tự bịa `REQ-*` ID nếu `{phase}-REQUIREMENTS.md` chưa có.
+4. Nếu bất kỳ `REQ-*` nào của phase có Acceptance mơ hồ/placeholder hoặc còn điểm chưa rõ, và chưa có `{phase}-SPEC.md`, dừng lại và chạy `@gs-dev/workflows/explore-requirement.md` trước — không đoán mò scope.
+5. Nếu `{phase}-SPEC.md` đã tồn tại, nó là nguồn chân lý (source of truth) cho scope/acceptance; văn bản `{phase}-REQUIREMENTS.md` chỉ là phụ.
+
+## Các bước
+
+1. Liệt kê mọi `REQ-*` của phase.
+2. Theo Agent Checklist trong `phase-prompt.md`:
+   - Vertical slice; `wave` / `depends_on` / `files_modified`
+   - Task cụ thể với `read_first`, `verify`, `acceptance_criteria`
+   - `must_haves` đầy đủ
+   - `autonomous: false` nếu có bất kỳ `checkpoint:*`
+   - `user_setup` chỉ dùng cho config chỉ con người làm được
+3. Ghi `.planning/phases/{phase}/{phase}-{plan}-PLAN.md`.
+4. Set `<execution_context>` của mỗi PLAN thành:
+   - `@gs-dev/workflows/execute-plan.md`
+   - `@gs-dev/references/summary.md`
+   - `@gs-dev/references/checkpoints.md` (nếu có checkpoint)
+5. Cập nhật STATE (`@gs-dev/workflows/update-state.md`, event `planned`).
+
+## Quality gate
+
+- [ ] Mọi `REQ-*` của phase xuất hiện trong ≥1 plan `requirements:`
+- [ ] Không có `REQ-*` lạ trên các plan
+- [ ] Frontmatter đầy đủ
+- [ ] 2–3 task mỗi plan
+
+## Mode: gap_closure
+
+Đọc `{phase}-VERIFICATION.md` và các SUMMARY trước đó; tạo fix plan chỉ để đóng các gap đã liệt kê. Chạy lại y hệt "Các bước" 1–5 ở trên (input là danh sách gap thay vì `{phase}-REQUIREMENTS.md` mới) — kể cả bước 5, chạy `update-state.md` event `planned`, để đẩy phase quay lại `reviewing` và fix plan phải qua `review-plan` → `execute-plan` → `review-execution` → `verify-phase` lại từ đầu, không được bỏ qua gate.
+
+## Mode: task_fix (gọi từ `review-plan.md` khi user reject 1 task)
+
+1. Input: PLAN.md đang review, task bị reject, lý do reject.
+2. Chỉ sửa đúng task đó trong PLAN.md theo Agent Checklist ở trên — không đụng task khác trong cùng PLAN, không đụng PLAN khác của phase.
+3. Không chạy `update-state.md` — STATE chưa đổi ở mode này; `review-plan.md` sẽ tự cập nhật STATE khi toàn bộ review hoàn tất (event `plan_reviewed`).
+4. Trả điều khiển về `@gs-dev/workflows/review-plan.md`, tiếp tục Bước 2 từ đúng task vừa sửa.
+
+## Mode: plan_fix (gọi từ `review-plan.md` Bước 1 khi agent-check fail)
+
+1. Input: PLAN.md đang review, danh sách mục fail (coverage thiếu, checklist item sai, frontmatter lỗi...).
+2. Chỉ sửa PLAN.md đó cho hết các mục fail đã liệt kê — không đụng PLAN khác của phase, không chạy lại toàn bộ Bước "Các bước" phía trên cho các plan khác.
+3. Không chạy `update-state.md` — event `planned` không fire ở mode này (tránh reset dòng plan của các PLAN khác trong phase về `todo`).
+4. Trả điều khiển về `@gs-dev/workflows/review-plan.md`, chạy lại Bước 1 cho đúng PLAN vừa sửa.
+
+## Xong khi
+
+File PLAN đã tồn tại, coverage không còn dòng `unmapped` nào cho phase, STATE next action là review.
+
+## Tiếp theo
+
+`@gs-dev/workflows/review-plan.md`

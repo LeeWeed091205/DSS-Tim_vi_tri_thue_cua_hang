@@ -1,0 +1,9 @@
+# Personal overrides — không commit, mỗi người tự có bản riêng
+.claude/settings.local.json
+
+# Model "fork + upstream" (xem README.md mục "Dùng cho team nhiều project"):
+# repo code con clone riêng dưới workspace này (có .git riêng) — điền đúng tên
+# folder thật của project, không hardcode được ở template gốc.
+# vd:
+# BE/
+# FE/

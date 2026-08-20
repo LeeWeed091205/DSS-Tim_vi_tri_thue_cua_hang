@@ -1,6 +1,6 @@
 # Template {phase}-REQUIREMENTS.md
 
-Copy sang `.planning/phases/{phase}/{phase}-REQUIREMENTS.md` qua `@gs-dev/workflows/init.md` (phase đầu tiên) hoặc `@gs-dev/workflows/explore-requirement.md` (phase tạo sau, Mode tạo phase mới).
+Copy sang `.planning/phases/{phase}/{phase}-REQUIREMENTS.md` qua `@gs-dev/workflows/explore-requirement.md` (Mode tạo phase mới) — dùng cho mọi phase, kể cả phase đầu tiên (init.md không tạo phase).
 
 File này chứa toàn bộ nội dung chi tiết của 1 phase — tách ra khỏi `ROADMAP.md` (giờ chỉ còn Phase Index) để nhiều người làm phase khác nhau không đụng cùng file.
 

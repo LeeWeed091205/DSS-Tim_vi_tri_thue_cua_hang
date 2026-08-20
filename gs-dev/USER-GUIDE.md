@@ -6,7 +6,7 @@ Cách chạy vòng lặp phát triển Lean với pack cục bộ này.
 
 | Path | Mục đích |
 |------|------|
-| `gs-dev/workflows/` | Các bước: init → [explore] → plan → review-plan → execute → review-execution → verify → update-state |
+| `gs-dev/workflows/` | Các bước: init → explore (tạo phase) → plan → review-plan → execute → review-execution → verify → update-state |
 | `gs-dev/phase-prompt.md` | Cách viết `PLAN.md` |
 | `gs-dev/references/` | Template và contract |
 | `.planning/` | Dữ liệu project sống **của bạn** (không thuộc bản copy của pack) |
@@ -31,15 +31,14 @@ Goal: [one sentence].
 Tạo ra:
 
 - `.planning/PROJECT.md` (global)
-- `.planning/ROADMAP.md` (global — Phase Index)
-- `.planning/STATE.md` (global — dashboard)
-- `.planning/phases/{phase}/{phase}-REQUIREMENTS.md`, `{phase}-STATE.md` (phase đầu tiên)
+- `.planning/ROADMAP.md` (global — Phase Index, rỗng)
+- `.planning/STATE.md` (global — dashboard, rỗng)
 
-Điền nốt các giá trị `[PLACEHOLDER]` còn lại, đặc biệt là các dòng `REQ-*` trong `{phase}-REQUIREMENTS.md`.
+Điền nốt các giá trị `[PLACEHOLDER]` còn lại trong `PROJECT.md`. `init.md` **không tạo phase nào** — chưa có `.planning/phases/`, kể cả phase đầu tiên; tạo phase là việc của bước 1.5 dưới đây.
 
 Nếu trả lời project này là **project app**: `init.md` hỏi thêm `app_url`/cmd chạy app (điền luôn vào PROJECT.md mục App Runtime) và tạo thêm `.planning/RULES-BE.md`, `.planning/RULES-FE.md` — 2 file rule code BE/FE để `execute-plan`/`review-plan`/`review-execution` đối chiếu khi viết/duyệt code.
 
-## 1.5 Explore một phase (tùy chọn, khi requirement chưa rõ)
+## 1.5 Tạo/explore một phase (bắt buộc cho phase đầu tiên và mọi phase sau)
 
 ```
 @gs-dev/workflows/explore-requirement.md
@@ -47,7 +46,7 @@ Nếu trả lời project này là **project app**: `init.md` hỏi thêm `app_u
 Explore phase auth.
 ```
 
-Chạy một vòng hỏi-đáp (Q&A) cùng bạn để làm rõ các Acceptance criteria `REQ-*` còn mơ hồ/placeholder trước khi lập plan. Tạo `.planning/phases/auth/auth-SPEC.md` và cập nhật cột Acceptance trong `auth-REQUIREMENTS.md`. Bỏ qua, đi thẳng bước 2 nếu mọi `REQ-*` đã có Acceptance cụ thể, kiểm chứng được.
+Nếu phase `auth` chưa có trong ROADMAP Phase Index → chạy **Mode: tạo phase mới** trước (tạo `.planning/phases/auth/auth-REQUIREMENTS.md`, `auth-STATE.md`, append dòng vào `ROADMAP.md`/`STATE.md` global), rồi chạy tiếp **Mode: làm rõ phase**: hỏi-đáp (Q&A) cùng bạn để làm rõ các Acceptance criteria `REQ-*` còn mơ hồ/placeholder trước khi lập plan. Tạo `.planning/phases/auth/auth-SPEC.md` và cập nhật cột Acceptance trong `auth-REQUIREMENTS.md`. Nếu phase đã tồn tại và mọi `REQ-*` đã có Acceptance cụ thể, kiểm chứng được → bỏ qua, đi thẳng bước 2.
 
 ## 2. Lập plan cho một phase
 

@@ -1,6 +1,6 @@
 # Template {phase}-STATE.md
 
-Copy sang `.planning/phases/{phase}/{phase}-STATE.md` qua `@gs-dev/workflows/init.md` (phase đầu tiên) hoặc `@gs-dev/workflows/explore-requirement.md` (phase tạo sau, Mode tạo phase mới).
+Copy sang `.planning/phases/{phase}/{phase}-STATE.md` qua `@gs-dev/workflows/explore-requirement.md` (Mode tạo phase mới) — dùng cho mọi phase, kể cả phase đầu tiên (init.md không tạo phase).
 Cập nhật qua `@gs-dev/workflows/update-state.md`.
 
 File này là **nguồn thật** cho trạng thái chi tiết của 1 phase — tách ra khỏi `STATE.md` global (giờ chỉ còn dashboard tóm tắt) để nhiều người làm phase khác nhau không đụng cùng file.

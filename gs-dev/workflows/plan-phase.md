@@ -14,7 +14,7 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 ## Điều kiện tiên quyết
 
 1. Đọc PROJECT, ROADMAP (Phase Index), `{phase}-REQUIREMENTS.md`, `{phase}-STATE.md`. Nếu Trạng thái phase hiện tại là `not_started`, chạy `@gs-dev/workflows/update-state.md` để set Trạng thái phase → `planning` (không có event riêng — chỉ áp dụng rule "Luôn cập nhật"; đây là nơi transition `not_started`→`planning` xảy ra, dù phase có qua `explore-requirement` trước hay không).
-2. Nếu phase chưa có `REQ-*` ID nào dùng được, dừng lại và hỏi user điền `{phase}-REQUIREMENTS.md` (hoặc chạy init).
+2. Nếu phase chưa có `REQ-*` ID nào dùng được, dừng lại và hỏi user điền `{phase}-REQUIREMENTS.md` (hoặc chạy `@gs-dev/workflows/explore-requirement.md`).
 3. Không tự bịa `REQ-*` ID nếu `{phase}-REQUIREMENTS.md` chưa có.
 4. Nếu bất kỳ `REQ-*` nào của phase có Acceptance mơ hồ/placeholder hoặc còn điểm chưa rõ, và chưa có `{phase}-SPEC.md`, dừng lại và chạy `@gs-dev/workflows/explore-requirement.md` trước — không đoán mò scope.
 5. Nếu `{phase}-SPEC.md` đã tồn tại, nó là nguồn chân lý (source of truth) cho scope/acceptance; văn bản `{phase}-REQUIREMENTS.md` chỉ là phụ.

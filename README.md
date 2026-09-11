@@ -22,10 +22,14 @@ Dữ liệu sống của project nằm trong `.planning/` của repo (được t
 ## Vòng lặp (Loop)
 
 ```
-init → [explore-requirement] → plan-phase → review-plan → execute-plan → review-execution → verify-phase → update-state
+init → [adopt-codebase] → [explore-requirement] → plan-phase → review-plan → execute-plan → review-execution → verify-phase → [sync-capabilities] → update-state
 ```
 
 `review-plan` và `review-execution` là gate bắt buộc (`execute-plan` từ chối chạy nếu plan chưa `reviewed`) — không phải bước tùy chọn dù không xuất hiện trong sơ đồ rút gọn trước đây.
+
+`adopt-codebase` chỉ chạy cho **brownfield** (project đã có code sẵn), đúng một lần sau `init`: nó điền `PROJECT.md`/`RULES-*` từ code thật và dựng `.planning/capabilities/` — tầng ghi "hệ thống hiện tại làm gì" (`BHV-*`) mà brownfield bắt buộc phải có để `explore-requirement`/`plan-phase` không đoán hiện trạng. Greenfield bỏ qua.
+
+`sync-capabilities` chạy tự động từ `verify-phase` khi verify **pass**: đẩy hành vi vừa kiểm chứng vào tầng capability, để phase sau tra được hiện trạng thay vì đọc lại code.
 
 `explore-requirement` là bước tùy chọn: chạy khi requirement của một phase còn mơ hồ (hoặc chưa có phase tương ứng), để làm rõ cùng user trước khi `plan-phase` phải đoán mò.
 
@@ -105,6 +109,10 @@ shop-workspace/            (remote origin = shop/shop-workspace, remote upstream
     PROJECT.md
     ROADMAP.md
     STATE.md
+    CAPABILITIES.md
+    capabilities/
+      order-list/
+        order-list-CAPABILITY.md
     phases/
       foundation/
         foundation-REQUIREMENTS.md

@@ -25,14 +25,14 @@ Duy trì trạng thái phase — nguồn thật là `.planning/phases/{phase}/{p
 
 | Event | Cập nhật |
 |-------|---------|
-| `explored` | `{phase}-SPEC.md` đã ghi; cột Acceptance trong `{phase}-REQUIREMENTS.md` cập nhật ở REQ đã làm rõ; Trạng thái phase không đổi (explore-requirement không set `planning` — việc đó thuộc `plan-phase`); next = plan-phase |
+| `explored` | `{phase}-SPEC.md` đã ghi; cột Acceptance + `Kind`/`Capability` + block Delta chi tiết trong `{phase}-REQUIREMENTS.md` cập nhật ở REQ đã làm rõ; Trạng thái phase không đổi (explore-requirement không set `planning` — việc đó thuộc `plan-phase`); next = plan-phase |
 | `planned` | Dòng plan → `todo`; REQ coverage → `planned`; Trạng thái phase → `reviewing`; next = review-plan |
 | `plan_reviewed` | Event này chỉ fire sau khi mọi PLAN của phase đã pass review (xem `review-plan.md`). Cấp plan: dòng plan (bảng Trạng thái plan) → `reviewed`. Cấp phase: Trạng thái phase `reviewing` → `executing`, Bước tiếp theo → execute plan/wave đầu tiên |
 | `plan_started` | Fire khi `execute-plan.md` bắt đầu chạy task đầu tiên của PLAN. Plan → `in_progress`. Trạng thái phase giữ nguyên (`executing`) |
 | `plan_done` | Plan → `done` + link SUMMARY; REQ → `done` khi các plan sở hữu đã done; nếu đây là plan cuối cùng của phase → `done` → Trạng thái phase `executing` → `verifying`, next = verify-phase; nếu còn plan khác chưa `done` → Trạng thái phase giữ `executing`, next = plan tiếp theo |
 | `plan_failed` | Fire khi `review-execution.md` không thể đóng được vấn đề sau fix lặp lại, hoặc user chủ động dừng plan. Plan → `failed`; ghi lý do + blocker; Trạng thái phase → `blocked`; next = chờ user quyết định (sửa tay / plan lại / bỏ qua) |
 | `checkpoint` | Plan → `checkpoint`; blocker + resume-signal; Trạng thái phase giữ `executing`; next = chờ user |
-| `phase_verified` | Kết quả pass → Trạng thái phase `verifying` → `done`; bảng Verification. Kết quả gaps → Trạng thái phase `verifying` → `planning` (fix plan mới qua `plan-phase` mode `gap_closure`), bảng Verification; next = phase tiếp theo hoặc fix plan |
+| `phase_verified` | Kết quả pass → Trạng thái phase `verifying` → `done`; bảng Verification. Pass thì `verify-phase.md` đã chạy `sync-capabilities.md` **trước** event này — nếu tầng capability chưa được ghi thì dừng, chạy sync trước, không set `done` (phase `done` mà hiện trạng chưa ghi làm phase sau đoán lại từ code). Kết quả gaps → Trạng thái phase `verifying` → `planning` (fix plan mới qua `plan-phase` mode `gap_closure`), bảng Verification; next = phase tiếp theo hoặc fix plan |
 | `blocked` | Phase `blocked`; bảng blocker |
 
 ## Checklist

@@ -26,6 +26,7 @@ key-decisions: []
 patterns-established: []
 
 requirements-completed: []
+capabilities-touched: []
 
 coverage:
   - id: D1
@@ -74,6 +75,7 @@ Không có — hoặc link `./{phase}-USER-SETUP.md`
 Quy tắc:
 
 - `requirements-completed` = copy từ `requirements:` của plan
+- `capabilities-touched` = slug capability của mọi REQ plan này sở hữu (cột `Capability` trong `{phase}-REQUIREMENTS.md`) — `@gs-dev/workflows/sync-capabilities.md` dùng field này để biết phải mở file capability nào, khỏi phải suy ra từ path
 - Chỉ auto-pass một dòng coverage khi `human_judgment: false` và mọi verification đều `status: pass`
 - Câu 1 dòng phải mô tả cái gì đã ship, không phải "plan đã xong"
 - `kind: unit` bắt buộc là test thật — file test chạy được bằng test runner thật của Stack (vd Vitest/Jest/JUnit); không chấp nhận `tsc --noEmit`, `grep`, hay build check đội lốt `kind: unit`

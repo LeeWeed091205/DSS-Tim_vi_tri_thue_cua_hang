@@ -10,6 +10,7 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 - `.planning/PROJECT.md`, `ROADMAP.md` (Phase Index), `STATE.md` (dashboard)
 - `.planning/phases/{phase}/{phase}-REQUIREMENTS.md`, `{phase}-STATE.md`
 - `.planning/phases/{phase}/{phase}-SPEC.md` (nếu có — xem `@gs-dev/workflows/explore-requirement.md`)
+- `.planning/CAPABILITIES.md`, `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` của capability phase chạm tới (nguồn hiện trạng cho REQ `modify`/`remove`)
 
 ## Điều kiện tiên quyết
 
@@ -18,6 +19,9 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 3. Không tự bịa `REQ-*` ID nếu `{phase}-REQUIREMENTS.md` chưa có.
 4. Nếu bất kỳ `REQ-*` nào của phase có Acceptance mơ hồ/placeholder hoặc còn điểm chưa rõ, và chưa có `{phase}-SPEC.md`, dừng lại và chạy `@gs-dev/workflows/explore-requirement.md` trước — không đoán mò scope.
 5. Nếu `{phase}-SPEC.md` đã tồn tại, nó là nguồn chân lý (source of truth) cho scope/acceptance; văn bản `{phase}-REQUIREMENTS.md` chỉ là phụ.
+6. Mọi `REQ-*` phải có `Kind` + `Capability`. Thiếu → dừng, chạy `@gs-dev/workflows/explore-requirement.md` (Bước 0) — không tự gán.
+7. Mọi REQ `Kind = modify | remove` phải có block **Delta chi tiết** với **Current** trỏ `{cap}:BHV-NN` thật và có `path:line`. Thiếu path, hoặc trỏ tới BHV không tồn tại trong `{cap}-CAPABILITY.md` → dừng, quay lại `explore-requirement.md` Bước 0. Plan một REQ `modify` mà không biết code cũ ở đâu thì agent lúc execute sẽ viết đường code thứ hai song song.
+8. `Kind = modify|remove` trỏ tới capability chưa có file `{cap}-CAPABILITY.md` → dừng, chạy `@gs-dev/workflows/adopt-codebase.md` (mode `one-capability`) cho capability đó trước.
 
 ## Các bước
 
@@ -25,7 +29,9 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 2. Theo Agent Checklist trong `phase-prompt.md`:
    - Vertical slice; `wave` / `depends_on` / `files_modified`
    - Task cụ thể với `read_first`, `verify`, `acceptance_criteria`
-   - `must_haves` đầy đủ
+   - `must_haves` đầy đủ, gồm `preserved` copy từ `Regression guard` của các REQ plan sở hữu
+   - REQ `modify`/`remove`: `read_first` của task ghi đúng path ở **Current**; `files_modified` gồm file đó
+   - `<context>` attach `{cap}-CAPABILITY.md` của capability plan chạm tới
    - `autonomous: false` nếu có bất kỳ `checkpoint:*`
    - `user_setup` chỉ dùng cho config chỉ con người làm được
 3. Ghi `.planning/phases/{phase}/{phase}-{plan}-PLAN.md`.
@@ -40,6 +46,7 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 - [ ] Mọi `REQ-*` của phase xuất hiện trong ≥1 plan `requirements:`
 - [ ] Không có `REQ-*` lạ trên các plan
 - [ ] Frontmatter đầy đủ
+- [ ] Plan có REQ `modify`/`remove` → `must_haves.preserved` không rỗng và mỗi dòng là `{cap}:BHV-NN` thật
 - [ ] 2–3 task mỗi plan
 
 ## Mode: gap_closure

@@ -16,6 +16,8 @@ Token `{phase}` = **slug**, dùng thống nhất cho mọi loại file trong pha
 | `.planning/STATE.md` | Dashboard tổng hợp — 1 dòng/phase (global) |
 | `.planning/phases/{phase}/{phase}-REQUIREMENTS.md` | `REQ-*` ID, Acceptance, Phụ thuộc, must-haves của phase |
 | `.planning/phases/{phase}/{phase}-STATE.md` | Tiến độ + bàn giao (handoff) chi tiết của phase |
+| `.planning/CAPABILITIES.md` | Index capability — hệ thống hiện đang làm gì (global) |
+| `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` | `BHV-*` — hành vi hiện tại của 1 capability |
 
 Không tự bịa `REQ-*` ID nếu `{phase}-REQUIREMENTS.md` chưa có.
 
@@ -44,6 +46,7 @@ requirements: []
 user_setup: []
 must_haves:
   truths: []
+  preserved: []
   artifacts: []
   key_links: []
 ---
@@ -66,6 +69,7 @@ Output: [Artifact tạo ra]
 @.planning/STATE.md
 @.planning/phases/{phase}/{phase}-REQUIREMENTS.md
 @.planning/phases/{phase}/{phase}-STATE.md
+@.planning/capabilities/{cap}/{cap}-CAPABILITY.md
 </context>
 
 <tasks>
@@ -97,6 +101,8 @@ Sau khi hoàn thành, tạo `.planning/phases/{phase}/{phase}-{plan}-SUMMARY.md`
 ```
 
 Bỏ `checkpoints.md` khỏi `<execution_context>` khi plan không có task checkpoint nào.
+
+`<context>`: attach `{cap}-CAPABILITY.md` của mọi capability plan này chạm tới (1 dòng/capability). Plan chỉ có REQ `add` vào capability mới → bỏ dòng đó.
 
 ## Frontmatter
 
@@ -166,6 +172,9 @@ Không áp dụng cho task thuần config/setup/CSS/đổi tên — nếu không
 must_haves:
   truths:
     - "User có thể …"
+  preserved:
+    - "order-list:BHV-01 — user vẫn lọc được theo 1 status"
+    - "[e2e] order-list:BHV-05 — luồng checkout cũ vẫn chạy"
   artifacts:
     - path: "src/…"
       provides: "…"
@@ -178,6 +187,10 @@ must_haves:
       via: "cách chúng kết nối"
       pattern: "regex"     # tùy chọn
 ```
+
+`preserved` = hành vi **đang chạy phải không vỡ** sau phase này. Nguồn: hợp của mọi cột `Regression guard` trong `{phase}-REQUIREMENTS.md` của các REQ mà plan này sở hữu — copy nguyên, không tự thêm/bớt. Mỗi dòng ghi dạng `{cap}:BHV-NN — mô tả ngắn`; thêm tiền tố `[e2e]` khi hành vi đó chỉ xác nhận chắc được qua UI thật (cùng rule như `truths`).
+
+`preserved` rỗng chỉ hợp lệ khi mọi REQ của plan là `Kind = add` **và** `Regression guard` của chúng là `—`. Plan có REQ `modify`/`remove` mà `preserved` rỗng là lỗi — `verify-phase` sẽ không có gì để chặn regression.
 
 Truth nghiệp vụ end-to-end (cần kiểm chứng UI thật — script Playwright, fallback MCP — ở `verify-phase` để đi qua FE→BE thật, không chỉ đọc code) — đánh dấu bằng tiền tố `[e2e]`:
 
@@ -205,6 +218,8 @@ Chỉ những gì agent không tự làm được (tài khoản, secret, thao t�
 - Thiếu `read_first`
 - Acceptance criteria không kiểm chứng được
 - `autonomous: true` mà vẫn có `checkpoint:decision`/`checkpoint:human-action`
+- Plan sở hữu REQ `modify` nhưng task viết code mới song song thay vì sửa chỗ code ghi ở **Current** — sinh ra 2 đường code cùng chức năng
+- `must_haves.preserved` rỗng trong plan có REQ `modify`/`remove`
 
 ## Tham chiếu màn/logic đã có (phase/task khác)
 
@@ -216,6 +231,7 @@ Khi task cần "làm giống màn X" hoặc dùng logic của phase Y đã build
 2. Dừng lại nếu template chưa có `REQ-*` nào dùng được
 3. Ánh xạ mọi `REQ-*` của phase vào ≥1 plan
 4. Gán wave / depends_on / files_modified
+4b. Copy `Regression guard` của mọi REQ plan sở hữu vào `must_haves.preserved`; REQ `modify`/`remove` → `read_first` của task phải có đúng path ghi ở **Current** của block Delta (không để agent lúc execute tự tìm chỗ code cũ)
 5. Viết task cụ thể + must_haves; task `auto` đụng business logic → kèm unit test thật trong `acceptance_criteria` (mục Unit test cho task auto)
 5b. Task có logic trùng/giống task khác (cùng phase, hoặc phase phụ thuộc qua `depends_on`) → gộp về 1 hàm/component chung, ghi rõ trong `read_first`/`action` là tái sử dụng — không để mỗi task viết bản riêng (xem `@gs-dev/references/rules-be.md`/`rules-fe.md` mục Tái sử dụng code)
 6. Đánh dấu `[e2e]` cho truth cần kiểm chứng UI thật (script Playwright, fallback MCP) ở verify-phase (mục Must-haves); nếu có, xác nhận `.planning/PROJECT.md` đã điền App Runtime (`app_url`/dev server cmd/`test_accounts`) — thiếu thì dừng, hỏi user điền trước

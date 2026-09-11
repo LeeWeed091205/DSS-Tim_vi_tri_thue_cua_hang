@@ -7,6 +7,7 @@ Duyệt `.planning/phases/{phase}/{phase}-{plan}-PLAN.md` trước khi thực th
 - Đường dẫn PLAN.md (bắt buộc)
 - `@gs-dev/phase-prompt.md` (Agent Checklist để đối chiếu)
 - `.planning/phases/{phase}/{phase}-REQUIREMENTS.md` (`REQ-*` Acceptance), `{phase}-SPEC.md` nếu có
+- `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` của capability PLAN chạm tới (đối chiếu `preserved` với `BHV-*` thật)
 - `.planning/phases/{phase}/{phase}-STATE.md`
 - `.planning/RULES-BE.md`, `.planning/RULES-FE.md` (nếu tồn tại)
 
@@ -20,6 +21,10 @@ Duyệt `.planning/phases/{phase}/{phase}-{plan}-PLAN.md` trước khi thực th
 1. Đối chiếu mọi `requirements:` trong PLAN với `REQ-*` của phase (coverage).
 2. Đối chiếu Agent Checklist trong `phase-prompt.md`: vertical slice; `wave`/`depends_on`/`files_modified`; mỗi task có `read_first`/`verify`/`acceptance_criteria`; `must_haves` đầy đủ; `autonomous: false` nếu có `checkpoint:*`; `user_setup` chỉ dùng cho việc chỉ người mới làm được.
 3. Nếu `RULES-BE.md`/`RULES-FE.md` tồn tại: đối chiếu `files_modified`/cấu trúc file dự kiến trong PLAN với rule tương ứng (đúng layer, đúng vị trí, đúng naming) trước khi execute.
+3b. Brownfield gate — với mỗi `REQ-*` của PLAN có `Kind = modify | remove` trong `{phase}-REQUIREMENTS.md`:
+   - `must_haves.preserved` của PLAN chứa đúng các `{cap}:BHV-NN` ghi ở `Regression guard` của REQ đó (thiếu dòng nào = fail)
+   - `read_first` của task liên quan chứa đúng path ghi ở **Current** của block Delta; `files_modified` chứa file đó
+   - Task **sửa** chỗ code đó, không tạo file/hàm mới làm cùng việc song song. Đọc `action` để xác nhận; mơ hồ → fail, yêu cầu viết rõ sửa ở đâu
 4. Fail bất kỳ mục nào → dừng, gọi `@gs-dev/workflows/plan-phase.md` Mode `plan_fix` — chỉ sửa PLAN này, không chạy event `planned`, không đụng PLAN khác của phase; sau khi sửa, chạy lại Bước 1 cho PLAN này. Không sang Bước 2 tới khi Bước 1 pass.
 5. Pass toàn bộ → sang Bước 2.
 
@@ -45,7 +50,7 @@ Khi mọi PLAN của phase đã pass review:
 
 ## Xong khi
 
-- [ ] Agent check (Bước 1) pass cho mọi PLAN của phase
+- [ ] Agent check (Bước 1) pass cho mọi PLAN của phase, gồm brownfield gate (1.3b) với PLAN có REQ `modify`/`remove`
 - [ ] Overview + mọi task của mọi PLAN đã được user approve
 - [ ] STATE next action trỏ tới execute-plan
 

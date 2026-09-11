@@ -5,6 +5,8 @@
 | [project.md](./project.md) | → `.planning/PROJECT.md` (global) |
 | [roadmap.md](./roadmap.md) | → `.planning/ROADMAP.md` (global — chỉ Phase Index) |
 | [state.md](./state.md) | → `.planning/STATE.md` (global — chỉ dashboard) |
+| [capabilities-index.md](./capabilities-index.md) | → `.planning/CAPABILITIES.md` (global — index capability) |
+| [capability.md](./capability.md) | → `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` (per-capability — `BHV-*`, hiện trạng hệ thống) |
 | [requirements.md](./requirements.md) | → `.planning/phases/{phase}/{phase}-REQUIREMENTS.md` (per-phase — Requirements/must-haves chi tiết) |
 | [phase-state.md](./phase-state.md) | → `.planning/phases/{phase}/{phase}-STATE.md` (per-phase — trạng thái/bàn giao chi tiết) |
 | [merge-conflict.md](./merge-conflict.md) | Rule resolve conflict PR trên 2 file global (ROADMAP/STATE) |

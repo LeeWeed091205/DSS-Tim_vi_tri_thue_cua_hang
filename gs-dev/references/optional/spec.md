@@ -48,3 +48,5 @@ Bên tiêu thụ (consumer): plan-phase (scope), verify-phase (acceptance).
 ```
 
 Mỗi requirement cần có đủ Current / Target / Acceptance. Không cho phép mục tiêu mơ hồ.
+
+Brownfield: requirement `Kind = modify|remove` thì **Current** ở đây phải trỏ cùng `{cap}:BHV-NN` + `path:line` như block Delta chi tiết trong `{phase}-REQUIREMENTS.md` (xem `@gs-dev/references/requirements.md`) — SPEC là bản diễn giải, không phải nguồn thứ hai được phép lệch. Nguồn hiện trạng vẫn là `{cap}-CAPABILITY.md`.

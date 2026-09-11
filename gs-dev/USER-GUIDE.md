@@ -10,6 +10,7 @@ Cách chạy vòng lặp phát triển Lean với pack cục bộ này.
 | `gs-dev/phase-prompt.md` | Cách viết `PLAN.md` |
 | `gs-dev/references/` | Template và contract |
 | `.planning/` | Dữ liệu project sống **của bạn** (không thuộc bản copy của pack) |
+| `.planning/capabilities/` | Hiện trạng hệ thống (`BHV-*`) — cần cho brownfield, xem mục 1.6 |
 
 ## Điều kiện tiên quyết
 
@@ -33,10 +34,34 @@ Tạo ra:
 - `.planning/PROJECT.md` (global)
 - `.planning/ROADMAP.md` (global — Phase Index, rỗng)
 - `.planning/STATE.md` (global — dashboard, rỗng)
+- `.planning/CAPABILITIES.md` (global — index capability, rỗng)
 
 Điền nốt các giá trị `[PLACEHOLDER]` còn lại trong `PROJECT.md`. `init.md` **không tạo phase nào** — chưa có `.planning/phases/`, kể cả phase đầu tiên; tạo phase là việc của bước 1.5 dưới đây.
 
 Nếu trả lời project này là **project app**: `init.md` hỏi thêm `app_url`/cmd chạy app (điền luôn vào PROJECT.md mục App Runtime) và tạo thêm `.planning/RULES-BE.md`, `.planning/RULES-FE.md` — 2 file rule code BE/FE để `execute-plan`/`review-plan`/`review-execution` đối chiếu khi viết/duyệt code.
+
+## 1.2 Project đã có code sẵn (brownfield) — bắt buộc chạy adopt
+
+Bỏ qua mục này nếu project làm từ đầu (greenfield).
+
+```
+@gs-dev/workflows/adopt-codebase.md
+
+Adopt codebase. Repo code: shop-be/, shop-fe/.
+```
+
+Tạo ra / điền vào:
+
+- `.planning/PROJECT.md` — Stack, Architecture Snapshot, External Services, App Runtime, Quality Bar **đọc từ code thật** (không còn placeholder)
+- `.planning/RULES-BE.md`, `RULES-FE.md` — mục Project-specific derive từ convention thật trong code, mỗi rule kèm path bằng chứng
+- `.planning/CAPABILITIES.md` — index capability
+- `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` — mỗi capability 3–8 `BHV-*` (hành vi hiện tại + `path:line`)
+
+Vì sao bắt buộc: brownfield thì mọi requirement là "đổi hành vi A thành B". Không có chỗ ghi A thì `plan-phase` đoán mò, và agent sẽ viết đường code mới song song thay vì sửa code cũ. `BHV-*` là chỗ ghi A.
+
+Agent duyệt với bạn danh sách capability trước khi ghi, và báo cáo cuối cùng những gì nó **chưa** tra ra được — đọc kỹ phần đó.
+
+Capability phát hiện muộn (phase sau chạm vào vùng code chưa adopt) → chạy lại workflow này mode `one-capability`, không cần adopt lại toàn bộ.
 
 ## 1.5 Tạo/explore một phase (bắt buộc cho phase đầu tiên và mọi phase sau)
 
@@ -113,6 +138,11 @@ Verify phase auth.
 ```
 
 Ghi ra `{phase}-VERIFICATION.md`.
+
+Verify kiểm 2 loại: `must_haves.preserved` (hành vi cũ **không được vỡ** — kiểm trước) và `must_haves.truths` (hành vi mới). Vỡ `preserved` = gap, phase không được `done` dù truths mới pass hết.
+
+Pass → tự chạy `sync-capabilities.md`: ghi hành vi vừa kiểm chứng vào `.planning/capabilities/` để phase sau tra được hiện trạng.
+
 Nếu có gap: chạy lại plan-phase ở chế độ `gap_closure`, thực thi fix plan, rồi verify lại.
 
 ## 5. Bàn giao State (State handoff)
@@ -136,6 +166,7 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
 | Mục tiêu | Prompt |
 |------|--------|
 | Project mới | `@gs-dev/workflows/init.md` + tên/stack/goal |
+| Project có code sẵn (brownfield) | `@gs-dev/workflows/adopt-codebase.md` (sau init) |
 | Làm rõ requirement chưa rõ | `@gs-dev/workflows/explore-requirement.md` + phase (slug) (hoặc mô tả thô nếu chưa có phase) |
 | Plan phase | `@gs-dev/workflows/plan-phase.md` + phase (slug) |
 | Review plan | `@gs-dev/workflows/review-plan.md` + đường dẫn PLAN |
@@ -143,6 +174,7 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
 | Review execution | `@gs-dev/workflows/review-execution.md` + đường dẫn PLAN |
 | Verify phase | `@gs-dev/workflows/verify-phase.md` + phase (slug) |
 | Làm mới STATE | `@gs-dev/workflows/update-state.md` + event |
+| Ghi hiện trạng sau khi verify pass | `@gs-dev/workflows/sync-capabilities.md` + phase (thường tự chạy từ verify-phase) |
 
 ## Sơ đồ artifact
 
@@ -151,8 +183,12 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
   PROJECT.md                (global)
   ROADMAP.md                (global — Phase Index)
   STATE.md                  (global — dashboard)
+  CAPABILITIES.md           (global — index capability)
   RULES-BE.md               (chỉ khi project app)
   RULES-FE.md               (chỉ khi project app)
+  capabilities/
+    {cap}/
+      {cap}-CAPABILITY.md        (hiện trạng: BHV-* + bằng chứng)
   phases/
     {phase}/
       {phase}-REQUIREMENTS.md
@@ -169,9 +205,12 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
 | Mục | Định dạng |
 |------|--------|
 | Thư mục phase | `{phase}` — slug, vd `auth` (identity duy nhất của phase, không dùng số) |
+| Thư mục capability | `{cap}` — slug, vd `order-list` (identity duy nhất của capability) |
 | File plan/summary | `{phase}-{plan}-PLAN.md`/`SUMMARY.md`, vd `auth-01-PLAN.md` |
 | File SPEC/VERIFICATION/USER-SETUP/REQUIREMENTS/STATE | `{phase}-SPEC.md` v.v., vd `auth-SPEC.md` — cùng dùng `{phase}` (slug), thống nhất 1 kiểu key cho mọi loại file trong phase |
 | Requirement ID | `REQ-<AREA>-<NN>` |
+| Behavior ID | `BHV-<NN>` trong file capability; tham chiếu từ file khác dùng `{cap}:BHV-<NN>` |
+| Kind của REQ | `add` \| `modify` \| `remove` — `modify`/`remove` bắt buộc có block Delta chi tiết |
 | Wave | Số nguyên `1, 2, 3…` được gán sẵn trong frontmatter |
 
 ## Checkpoint cho con người
@@ -196,6 +235,9 @@ Nếu requirement chưa rõ, chạy `@gs-dev/workflows/explore-requirement.md` t
 | Vấn đề | Cách xử lý |
 |---------|-----|
 | Agent tự bịa requirement | Điền `REQ-*` vào `{phase}-REQUIREMENTS.md`; chạy lại plan-phase |
+| Agent viết code mới song song thay vì sửa code cũ | REQ bị gán `Kind = add` sai; sửa thành `modify` + điền block Delta chi tiết (Current có `path:line`), plan lại |
+| Sửa tính năng này làm vỡ tính năng khác | `Regression guard` của REQ để trống → `must_haves.preserved` rỗng → verify không chặn. Điền BHV cần giữ vào Regression guard, plan lại |
+| `Current` không tra ra được | Capability chưa adopt → chạy `adopt-codebase.md` mode `one-capability` |
 | Execute bỏ qua verify | Agent phải chạy `<verify>` trước khi đánh dấu task xong |
 | Phase "done" nhưng vẫn lỗi | Chạy verify-phase; đóng gap bằng fix plan |
 | Path `@` chết (dead) | Attach file dưới `gs-dev/…` từ pack này |

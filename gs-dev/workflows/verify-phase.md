@@ -9,10 +9,12 @@ Kiểm chứng `must_haves` của phase so với codebase. Task hoàn thành ≠
 - `.planning/phases/{phase}/{phase}-REQUIREMENTS.md`, `{phase}-STATE.md` (nguồn chính)
 - `.planning/PROJECT.md` (mục App Runtime — `app_url`/dev server cmd/`test_accounts`; cần khi phase có truth `[e2e]`)
 - `.planning/ROADMAP.md`, `STATE.md` (global — chỉ cập nhật cuối, xem `update-state.md`)
+- `.planning/CAPABILITIES.md` và `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` của capability phase này chạm tới (đọc để đối chiếu hiện trạng; ghi ở bước 11 qua `sync-capabilities.md`)
 
 ## Các bước
 
 1. Hợp nhất `must_haves` từ mọi plan (và phần seed của phase trong `{phase}-REQUIREMENTS.md`).
+1b. **Kiểm chứng `preserved` trước `truths`.** Với mỗi dòng `preserved` (`{cap}:BHV-NN`): đọc bằng chứng của BHV đó trong `{cap}-CAPABILITY.md`, chạy lại đúng bằng chứng đó (test path → chạy test; `path:line` → đọc code còn làm đúng hành vi; `[e2e]` → chạy như truth `[e2e]` ở mục Playwright dưới). Vỡ 1 dòng `preserved` = **gap**, không phải cảnh báo: phase không được `done` dù mọi `truths` mới đều pass. Lý do đặt trước: regression làm sai cả việc đánh giá `truths` mới.
 2. Kiểm chứng từng **truth** không có tiền tố `[e2e]` bằng cách tĩnh (test, HTTP check, hoặc manual check có ghi lại).
 3. Kiểm chứng từng **truth** có tiền tố `[e2e]` bằng Playwright — xem mục "Kiểm chứng truth [e2e] qua Playwright (script trước, MCP khi cần)" bên dưới.
 4. Kiểm chứng từng **artifact** (tồn tại; tuân theo `contains` / `exports` / `min_lines`).
@@ -25,6 +27,10 @@ Kiểm chứng `must_haves` của phase so với codebase. Task hoàn thành ≠
 
 **Ngày:** YYYY-MM-DD
 **Kết quả:** pass | gaps
+
+## Preserved (hành vi cũ không được vỡ)
+| BHV | Hành vi | Kết quả | Bằng chứng đã chạy lại |
+|-----|---------|--------|------------------------|
 
 ## Truths
 | Truth | Kết quả | Bằng chứng |
@@ -63,9 +69,10 @@ Chỉ chạy khi phase có ≥1 truth mang tiền tố `[e2e]`. Đây là lần 
 10. **Duyệt cùng user**: trình bày toàn bộ `VERIFICATION.md` (bảng Truths — đặc biệt kết quả kiểm chứng UI cho các truth `[e2e]` — Artifacts, Key links, Coverage, Gaps) cho user xem trước khi chốt.
    - User đồng ý → sang bước 11.
    - User phát hiện thêm gap → bổ sung vào mục Gaps của `VERIFICATION.md`, cập nhật lại trước khi sang bước 11.
-11. Chạy `@gs-dev/workflows/update-state.md` (event `phase_verified`) — dù kết quả pass hay gaps; event này tự xử lý cả 2 case (pass → `done`, gaps → `planning`).
-12. Khi có **gaps**: sau khi update-state chạy xong, tạo fix plan (`plan-phase` mode `gap_closure`); không đánh dấu phase done.
+11. **Kết quả pass** → chạy `@gs-dev/workflows/sync-capabilities.md {phase}`: ghi hành vi vừa kiểm chứng vào tầng capability (`.planning/capabilities/{cap}/{cap}-CAPABILITY.md` + index `.planning/CAPABILITIES.md`). Kết quả `gaps` → bỏ qua bước này, hành vi chưa chắc thì chưa được ghi vào tầng hiện trạng.
+12. Chạy `@gs-dev/workflows/update-state.md` (event `phase_verified`) — dù kết quả pass hay gaps; event này tự xử lý cả 2 case (pass → `done`, gaps → `planning`).
+13. Khi có **gaps**: sau khi update-state chạy xong, tạo fix plan (`plan-phase` mode `gap_closure`); không đánh dấu phase done.
 
 ## Xong khi
 
-VERIFICATION.md đã ghi (gồm bằng chứng kiểm chứng UI cho mọi truth `[e2e]`); user đã xem/duyệt VERIFICATION.md; STATE phản ánh `done` hoặc các gap còn lại.
+VERIFICATION.md đã ghi (gồm bằng chứng kiểm chứng UI cho mọi truth `[e2e]`); user đã xem/duyệt VERIFICATION.md; nếu pass thì tầng capability đã đồng bộ qua `sync-capabilities.md`; STATE phản ánh `done` hoặc các gap còn lại.

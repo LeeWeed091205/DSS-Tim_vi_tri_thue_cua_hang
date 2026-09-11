@@ -18,10 +18,13 @@ Context bọc ngoài (wrapper) khi spawn một planner. Quy tắc nằm ở `@gs
 @.planning/PROJECT.md
 @.planning/ROADMAP.md
 @.planning/STATE.md
+@.planning/CAPABILITIES.md
 @.planning/phases/{phase_dir}/{phase_dir}-REQUIREMENTS.md
 @.planning/phases/{phase_dir}/{phase_dir}-STATE.md
+@.planning/capabilities/{cap}/{cap}-CAPABILITY.md
 
 **References:**
+@gs-dev/references/capability.md
 @gs-dev/references/user-setup.md
 @gs-dev/references/checkpoints.md
 
@@ -39,6 +42,7 @@ Output dành cho @gs-dev/workflows/review-plan.md trước (gate bắt buộc); 
 - [ ] File PLAN.md đã được ghi
 - [ ] Mọi `REQ-*` của phase đã được ánh xạ; không có ID lạ
 - [ ] Frontmatter + task cụ thể + must_haves đầy đủ
+- [ ] PLAN có REQ `modify`/`remove`: `must_haves.preserved` khớp `Regression guard`, `read_first` có path ở **Current**
 - [ ] STATE đã cập nhật (event planned)
 </quality_gate>
 ```
@@ -47,3 +51,4 @@ Output dành cho @gs-dev/workflows/review-plan.md trước (gate bắt buộc); 
 |-------------|--------|
 | `{phase_id}` | `auth` (slug — identity duy nhất, không dùng số) |
 | `{phase_dir}` | `auth` |
+| `{cap}` | `order-list` (1 dòng/capability phase chạm tới; bỏ dòng này nếu phase chỉ `add` vào capability mới) |

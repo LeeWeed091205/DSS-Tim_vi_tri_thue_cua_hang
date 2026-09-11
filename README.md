@@ -31,6 +31,8 @@ init → [adopt-codebase] → [explore-requirement] → plan-phase → review-pl
 
 `sync-capabilities` chạy tự động từ `verify-phase` khi verify **pass**: đẩy hành vi vừa kiểm chứng vào tầng capability, để phase sau tra được hiện trạng thay vì đọc lại code.
 
+Việc **nhỏ** (≤3 task, 1 subsystem, ≤1 capability, không cần `[e2e]`/secret) không đi vòng này: dùng `@gs-dev/workflows/quick-change.md` — 1 file `.planning/changes/{change}/{change}-CHANGE.md`, 1 gate trước khi code + 1 gate sau. Vượt ngưỡng giữa đường thì graduate thành phase, mang theo hiện trạng/impact đã tra. Phần brownfield không bị cắt: `modify`/`remove` vẫn cần `BHV-NN` + `path:line` và vẫn sync capability.
+
 `explore-requirement` là bước tùy chọn: chạy khi requirement của một phase còn mơ hồ (hoặc chưa có phase tương ứng), để làm rõ cùng user trước khi `plan-phase` phải đoán mò.
 
 ## Dùng cho team nhiều project (fork + upstream)

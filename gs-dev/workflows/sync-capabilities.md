@@ -18,6 +18,7 @@ Ghi kết quả đã kiểm chứng của một phase vào tầng capability —
 ## Khi nào chạy
 
 - Bởi `@gs-dev/workflows/verify-phase.md` ngay sau khi VERIFICATION cho kết quả **pass** và user đã duyệt — trước `update-state.md` event `phase_verified`.
+- Bởi `@gs-dev/workflows/quick-change.md` Bước 5 khi một change ở lane nhẹ đã `done` (mode `change`, xem dưới).
 - Bởi `@gs-dev/workflows/adopt-codebase.md` khi dựng inventory ban đầu (mode `adopt`, xem dưới).
 - Chạy tay khi cần ghi lại sau khi sửa VERIFICATION.
 
@@ -53,6 +54,15 @@ Không chạy khi VERIFICATION còn **gaps** — hành vi chưa chắc thì chư
 5. Đồng bộ cột `# BHV` ở `.planning/CAPABILITIES.md` cho mọi capability vừa sửa. Không đụng dòng capability khác, không resort bảng.
 
 6. Trình bày diff cho user: mỗi capability liệt kê BHV nào thêm/sửa/xoá, kèm bằng chứng. User phát hiện sai → sửa rồi trình bày lại; không tự chốt.
+
+## Mode: change (gọi từ `quick-change.md` Bước 5)
+
+Nguồn delta là 1 file `.planning/changes/{change}/{change}-CHANGE.md` thay cho REQUIREMENTS/VERIFICATION của phase. Khác mode mặc định ở:
+
+1. Điều kiện tiên quyết: file CHANGE phải có `status: done` và bảng **Verification** điền đủ (Acceptance / `preserved` / Test suite). `status` khác `done` → dừng.
+2. Delta chỉ có **1 dòng**: `kind` + `capability` + Target + bằng chứng (lấy từ bảng Verification) + BHV bị ảnh hưởng (lấy từ mục **Hiện trạng**). Áp theo cùng bảng `add`/`modify`/`remove` ở Bước 2.
+3. Cột `Phase` của Lịch sử thay đổi ghi `change:{change}` thay cho slug phase.
+4. Không đọc SUMMARY/`capabilities-touched` — lane change không có SUMMARY. `Key files` lấy từ `files_modified` của file CHANGE.
 
 ## Mode: adopt (gọi từ `adopt-codebase.md`)
 

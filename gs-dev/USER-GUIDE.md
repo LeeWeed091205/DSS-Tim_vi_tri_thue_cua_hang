@@ -63,6 +63,22 @@ Agent duyệt với bạn danh sách capability trước khi ghi, và báo cáo 
 
 Capability phát hiện muộn (phase sau chạm vào vùng code chưa adopt) → chạy lại workflow này mode `one-capability`, không cần adopt lại toàn bộ.
 
+## 1.3 Việc nhỏ → lane nhẹ (không cần phase)
+
+```
+@gs-dev/workflows/quick-change.md
+
+Sửa filter đơn hàng không reset khi đổi tab.
+```
+
+Tất cả gói trong 1 file `.planning/changes/{change}/{change}-CHANGE.md`: hiện trạng + target + acceptance + impact + task + verification. 1 gate trước khi code (xác nhận hiện trạng + scope), 1 gate sau (duyệt diff + verification) — không có review-plan từng task.
+
+Dùng được khi **tất cả** đúng: ≤3 task, ≤5 file, 1 subsystem, ≤1 capability, không cần truth `[e2e]`, không cần secret/thao tác dashboard, không đụng file của phase đang làm dở. Sai một dòng → đi lane phase (mục 1.5 trở đi).
+
+Vượt ngưỡng giữa đường → `status: graduated`, workflow chuyển nội dung đã tra được sang phase mới, không tra lại.
+
+Phần brownfield **không** được cắt ở lane này: `modify`/`remove` vẫn phải có hiện trạng `{cap}:BHV-NN` + `path:line`, vẫn có `preserved`, vẫn sync capability khi xong.
+
 ## 1.5 Tạo/explore một phase (bắt buộc cho phase đầu tiên và mọi phase sau)
 
 ```
@@ -169,6 +185,7 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
 |------|--------|
 | Project mới | `@gs-dev/workflows/init.md` + tên/stack/goal |
 | Project có code sẵn (brownfield) | `@gs-dev/workflows/adopt-codebase.md` (sau init) |
+| Việc nhỏ (≤3 task, 1 subsystem) | `@gs-dev/workflows/quick-change.md` + mô tả |
 | Làm rõ requirement chưa rõ | `@gs-dev/workflows/explore-requirement.md` + phase (slug) (hoặc mô tả thô nếu chưa có phase) |
 | Plan phase | `@gs-dev/workflows/plan-phase.md` + phase (slug) |
 | Review plan | `@gs-dev/workflows/review-plan.md` + đường dẫn PLAN |
@@ -191,6 +208,9 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
   capabilities/
     {cap}/
       {cap}-CAPABILITY.md        (hiện trạng: BHV-* + bằng chứng)
+  changes/
+    {change}/
+      {change}-CHANGE.md         (lane nhẹ — chỉ khi dùng quick-change)
   phases/
     {phase}/
       {phase}-REQUIREMENTS.md
@@ -208,6 +228,7 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
 |------|--------|
 | Thư mục phase | `{phase}` — slug, vd `auth` (identity duy nhất của phase, không dùng số) |
 | Thư mục capability | `{cap}` — slug, vd `order-list` (identity duy nhất của capability) |
+| Thư mục change | `{change}` — slug, vd `fix-order-filter-reset` (lane nhẹ) |
 | File plan/summary | `{phase}-{plan}-PLAN.md`/`SUMMARY.md`, vd `auth-01-PLAN.md` |
 | File SPEC/VERIFICATION/USER-SETUP/REQUIREMENTS/STATE | `{phase}-SPEC.md` v.v., vd `auth-SPEC.md` — cùng dùng `{phase}` (slug), thống nhất 1 kiểu key cho mọi loại file trong phase |
 | Requirement ID | `REQ-<AREA>-<NN>` |
@@ -240,6 +261,8 @@ Nếu requirement chưa rõ, chạy `@gs-dev/workflows/explore-requirement.md` t
 | Agent viết code mới song song thay vì sửa code cũ | REQ bị gán `Kind = add` sai; sửa thành `modify` + điền block Delta chi tiết (Current có `path:line`), plan lại |
 | Sửa tính năng này làm vỡ tính năng khác | `Regression guard` của REQ để trống → `must_haves.preserved` rỗng → verify không chặn. Điền BHV cần giữ vào Regression guard, plan lại. Vỡ ở chỗ không ai ngờ → `<impact>` của PLAN thiếu caller |
 | `Current` không tra ra được | Capability chưa adopt → chạy `adopt-codebase.md` mode `one-capability` |
+| Việc nhỏ mà phải qua 7 bước | Dùng `quick-change.md` (mục 1.3) — nếu đủ điều kiện lane |
+| Change ở lane nhẹ phình ra | `status: graduated` → workflow tự chuyển sang phase, không làm lại từ đầu |
 | Execute bỏ qua verify | Agent phải chạy `<verify>` trước khi đánh dấu task xong |
 | Phase "done" nhưng vẫn lỗi | Chạy verify-phase; đóng gap bằng fix plan |
 | Path `@` chết (dead) | Attach file dưới `gs-dev/…` từ pack này |

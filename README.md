@@ -128,6 +128,10 @@ shop-workspace/            (remote origin = shop/shop-workspace, remote upstream
 
 Đồng nghiệp khác vào project: chỉ cần `git clone <git-host>/shop/shop-workspace.git`, rồi tự clone `shop-be`/`shop-fe` vào đúng subfolder — không cần biết `tools/gs-dev` gốc trừ khi muốn kéo cải tiến (mục "Nhận cải tiến" trên).
 
+## Sơ đồ
+
+`gs-dev/diagrams/*.html` — mở bằng trình duyệt, không cần cài gì: vào việc & chọn lane, vòng lặp phase đầy đủ nhánh fail, vòng đời quick-change. Xem [diagrams/README.md](./gs-dev/diagrams/README.md).
+
 ## Bắt đầu nhanh
 
 Xem [USER-GUIDE.md](./gs-dev/USER-GUIDE.md).

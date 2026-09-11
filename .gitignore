@@ -7,3 +7,9 @@
 # vd:
 # BE/
 # FE/
+
+# archify visual-check sidecars (screenshots, receipts) — không commit
+gs-dev/diagrams/*.visual-check.*
+
+# IDE (cá nhân, không commit)
+.idea/

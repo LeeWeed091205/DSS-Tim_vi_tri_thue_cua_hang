@@ -1,0 +1,230 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "gs-dev — Vòng đời một quick-change",
+    "output": "gs-dev/diagrams/gs-dev-quick-change.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "rail",
+        "label": "Đường chính",
+        "focus": [
+          "draft",
+          "confirmed",
+          "in_progress",
+          "review",
+          "done"
+        ],
+        "note": "Hai gate: chốt hiện trạng và scope trước khi code, duyệt diff và verification sau."
+      },
+      {
+        "id": "graduate",
+        "label": "Graduate",
+        "focus": [
+          "draft",
+          "in_progress",
+          "graduated"
+        ],
+        "note": "Vượt điều kiện lane ở bất kỳ bước nào: giữ file CHANGE làm dấu vết, chuyển sang lane phase."
+      },
+      {
+        "id": "stop",
+        "label": "Dừng",
+        "focus": [
+          "review",
+          "in_progress",
+          "failed"
+        ],
+        "note": "Reject thì sửa rồi duyệt lại đúng điểm đó. Không hội tụ hoặc user dừng thì failed."
+      }
+    ],
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "Bắt đầu"
+        },
+        "security": {
+          "label": "Gate người"
+        },
+        "backend": {
+          "label": "Agent chạy"
+        },
+        "database": {
+          "label": "Ghi BHV"
+        },
+        "messagebus": {
+          "label": "Chuyển lane"
+        },
+        "external": {
+          "label": "Dừng"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Trạng thái của {change}-CHANGE.md"
+    },
+    {
+      "id": "exit",
+      "label": "Lối ra khác",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "draft",
+    "confirmed",
+    "in_progress",
+    "review",
+    "done"
+  ],
+  "nodes": [
+    {
+      "id": "draft",
+      "lane": "main",
+      "col": 0,
+      "type": "frontend",
+      "label": "draft",
+      "sublabel": "B1 · tra Current + Impact",
+      "width": 124
+    },
+    {
+      "id": "confirmed",
+      "lane": "main",
+      "col": 1,
+      "type": "security",
+      "label": "confirmed",
+      "sublabel": "B2 · user chốt scope",
+      "width": 132
+    },
+    {
+      "id": "in_progress",
+      "lane": "main",
+      "col": 2,
+      "type": "backend",
+      "label": "in_progress",
+      "sublabel": "B3 · sửa chỗ Current",
+      "width": 132
+    },
+    {
+      "id": "review",
+      "lane": "main",
+      "col": 3,
+      "type": "security",
+      "label": "verify + review",
+      "sublabel": "B4 · preserved + suite",
+      "width": 132
+    },
+    {
+      "id": "done",
+      "lane": "main",
+      "col": 4,
+      "type": "database",
+      "label": "done",
+      "sublabel": "B5 · sync mode change",
+      "width": 124
+    },
+    {
+      "id": "graduated",
+      "lane": "exit",
+      "col": 2,
+      "type": "messagebus",
+      "label": "graduated",
+      "sublabel": "sang lane phase",
+      "width": 124
+    },
+    {
+      "id": "failed",
+      "lane": "exit",
+      "col": 3,
+      "type": "external",
+      "label": "failed",
+      "sublabel": "chờ user quyết",
+      "width": 116
+    }
+  ],
+  "edges": [
+    {
+      "from": "draft",
+      "to": "confirmed",
+      "label": "approve",
+      "variant": "emphasis"
+    },
+    {
+      "from": "confirmed",
+      "to": "in_progress",
+      "variant": "emphasis"
+    },
+    {
+      "from": "in_progress",
+      "to": "review",
+      "variant": "emphasis"
+    },
+    {
+      "from": "review",
+      "to": "done",
+      "label": "pass",
+      "variant": "emphasis"
+    },
+    {
+      "from": "review",
+      "to": "in_progress",
+      "label": "reject → sửa",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "from": "review",
+      "to": "failed",
+      "label": "không hội tụ",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "in_progress",
+      "to": "graduated",
+      "label": "vượt ngưỡng lane",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "draft",
+      "to": "graduated",
+      "label": "số thật vượt ngưỡng",
+      "variant": "dashed",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Hai gate thay cho sáu bước",
+      "items": [
+        "Gate trước: user xác nhận hiện trạng đã tra và scope, rồi mới được sửa code",
+        "Gate sau: diff, acceptance, preserved và test suite trình bày một lượt",
+        "done mới chạy sync-capabilities mode change để ghi BHV vào tầng hiện trạng"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Graduate xảy ra ở 4 chỗ",
+      "items": [
+        "B1.5 số thật vượt ngưỡng lane · B2 user thấy việc lớn hơn tưởng",
+        "B3.5 caller ngoài Impact bắt buộc phải sửa · B3.6 phát sinh việc chỉ người làm được",
+        "Giữ file CHANGE; code viết dở thành hiện trạng mới cho plan đầu của phase"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Brownfield không bị cắt ở lane này",
+      "items": [
+        "kind = modify/remove vẫn cần Current {cap}:BHV-NN kèm path:line, chưa tra ra thì chưa được bắt đầu",
+        "must_haves.preserved rỗng khi modify/remove là lỗi, không phải không có gì cần giữ",
+        "Không có truth [e2e]: cần kiểm chứng UI thật nghĩa là việc đó không đủ nhỏ cho lane này"
+      ]
+    }
+  ]
+}

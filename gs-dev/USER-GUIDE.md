@@ -9,9 +9,14 @@ Cách chạy vòng lặp phát triển Lean với pack cục bộ này.
 | `gs-dev/workflows/` | Các bước: init → [adopt-codebase] → explore (tạo phase) → plan → review-plan → execute → review-execution → verify → [sync-capabilities] → update-state. Lane nhẹ cho việc nhỏ: quick-change. Dọn dẹp tùy chọn: archive-phase |
 | `gs-dev/phase-prompt.md` | Cách viết `PLAN.md` |
 | `gs-dev/references/` | Template và contract |
+| `gs-dev/diagrams/` | Sơ đồ workflow (HTML mở bằng trình duyệt) — xem [diagrams/README.md](./diagrams/README.md) |
 | `.planning/` | Dữ liệu project sống **của bạn** (không thuộc bản copy của pack) |
 | `.planning/capabilities/` | Hiện trạng hệ thống (`BHV-*`) — cần cho brownfield, xem mục 1.2 |
 | `.planning/changes/` | Việc nhỏ làm ở lane nhẹ, xem mục 1.3 |
+
+## Xem sơ đồ trước
+
+Chưa quen luồng: mở `gs-dev/diagrams/*.html` bằng trình duyệt — `gs-dev-entry` (vào việc, chọn lane), `gs-dev-phase-loop` (vòng lặp phase + mọi nhánh fail), `gs-dev-quick-change` (vòng đời việc nhỏ).
 
 ## Điều kiện tiên quyết
 

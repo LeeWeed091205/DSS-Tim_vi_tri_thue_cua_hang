@@ -88,6 +88,8 @@ Tạo ra:
 - `auth-02-PLAN.md`, … nếu cần
 - Cập nhật `.planning/phases/auth/auth-STATE.md` (coverage → `planned`)
 
+Phase có REQ `Kind = modify`/`remove`: mỗi PLAN thêm block `<impact>` — callers của chỗ code sắp sửa, test có sẵn đụng tới, BHV có thể vỡ. Agent tra trước khi viết task, `review-plan` xác minh lại 1–2 caller. Mục đích: biết ai đang dùng code đó **trước** khi sửa, không phải lúc test đỏ.
+
 Mọi `REQ-*` trong `auth-REQUIREMENTS.md` của phase đó phải xuất hiện trên ≥1 plan.
 
 ## 2.5 Review plan (bắt buộc trước khi execute)
@@ -236,7 +238,7 @@ Nếu requirement chưa rõ, chạy `@gs-dev/workflows/explore-requirement.md` t
 |---------|-----|
 | Agent tự bịa requirement | Điền `REQ-*` vào `{phase}-REQUIREMENTS.md`; chạy lại plan-phase |
 | Agent viết code mới song song thay vì sửa code cũ | REQ bị gán `Kind = add` sai; sửa thành `modify` + điền block Delta chi tiết (Current có `path:line`), plan lại |
-| Sửa tính năng này làm vỡ tính năng khác | `Regression guard` của REQ để trống → `must_haves.preserved` rỗng → verify không chặn. Điền BHV cần giữ vào Regression guard, plan lại |
+| Sửa tính năng này làm vỡ tính năng khác | `Regression guard` của REQ để trống → `must_haves.preserved` rỗng → verify không chặn. Điền BHV cần giữ vào Regression guard, plan lại. Vỡ ở chỗ không ai ngờ → `<impact>` của PLAN thiếu caller |
 | `Current` không tra ra được | Capability chưa adopt → chạy `adopt-codebase.md` mode `one-capability` |
 | Execute bỏ qua verify | Agent phải chạy `<verify>` trước khi đánh dấu task xong |
 | Phase "done" nhưng vẫn lỗi | Chạy verify-phase; đóng gap bằng fix plan |

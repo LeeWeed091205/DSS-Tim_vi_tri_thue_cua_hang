@@ -26,10 +26,15 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 ## Các bước
 
 1. Liệt kê mọi `REQ-*` của phase.
+1b. **Blast radius** — với mọi REQ `Kind = modify | remove`, từ path ghi ở **Current** của block Delta, tra: caller trực tiếp (ai import/gọi), test có sẵn cover file đó hoặc caller của nó, và BHV nào của capability liệt kê file đó trong `Key files`. Chi tiết cách tra + giới hạn độ sâu: `@gs-dev/phase-prompt.md` mục **Blast radius**.
+   - Tra ra BHV chưa có trong `Regression guard` của REQ → bổ sung vào `{phase}-REQUIREMENTS.md` trước, rồi mới copy xuống `must_haves.preserved`. Không ghi thẳng vào plan (2 nguồn sẽ lệch nhau).
+   - Kết quả tra ghi vào `<impact>` của PLAN sẽ viết ở bước 3.
 2. Theo Agent Checklist trong `phase-prompt.md`:
    - Vertical slice; `wave` / `depends_on` / `files_modified`
    - Task cụ thể với `read_first`, `verify`, `acceptance_criteria`
    - `must_haves` đầy đủ, gồm `preserved` copy từ `Regression guard` của các REQ plan sở hữu
+   - `<impact>` (bắt buộc khi plan có REQ `modify`/`remove`): callers, tests đụng, BHV có thể vỡ — từ bước 1b
+   - Caller phải sửa → có trong `files_modified`; test có sẵn đụng tới → lệnh chạy nằm trong `<verify>` của task
    - REQ `modify`/`remove`: `read_first` của task ghi đúng path ở **Current**; `files_modified` gồm file đó
    - `<context>` attach `{cap}-CAPABILITY.md` của capability plan chạm tới
    - `autonomous: false` nếu có bất kỳ `checkpoint:*`
@@ -47,6 +52,7 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 - [ ] Không có `REQ-*` lạ trên các plan
 - [ ] Frontmatter đầy đủ
 - [ ] Plan có REQ `modify`/`remove` → `must_haves.preserved` không rỗng và mỗi dòng là `{cap}:BHV-NN` thật
+- [ ] Plan có REQ `modify`/`remove` → `<impact>` có callers (hoặc ghi rõ "không có caller nào" sau khi đã tra) và tests đụng
 - [ ] 2–3 task mỗi plan
 
 ## Mode: gap_closure

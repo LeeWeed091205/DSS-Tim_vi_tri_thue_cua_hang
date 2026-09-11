@@ -72,6 +72,13 @@ Output: [Artifact tạo ra]
 @.planning/capabilities/{cap}/{cap}-CAPABILITY.md
 </context>
 
+<impact>
+REQ-[AREA]-01 — sửa `[path ghi ở Current]`
+  callers: `[path:line, path:line]`
+  tests đụng: `[path test có sẵn]`
+  BHV có thể vỡ: `[{cap}:BHV-01, {cap}:BHV-02]`
+</impact>
+
 <tasks>
 <task type="auto">
   <name>Task 1: [Tên hành động]</name>
@@ -103,6 +110,8 @@ Sau khi hoàn thành, tạo `.planning/phases/{phase}/{phase}-{plan}-SUMMARY.md`
 Bỏ `checkpoints.md` khỏi `<execution_context>` khi plan không có task checkpoint nào.
 
 `<context>`: attach `{cap}-CAPABILITY.md` của mọi capability plan này chạm tới (1 dòng/capability). Plan chỉ có REQ `add` vào capability mới → bỏ dòng đó.
+
+`<impact>`: **bắt buộc** khi plan sở hữu ít nhất 1 REQ `Kind = modify | remove`; bỏ hẳn block này khi mọi REQ của plan là `add`. Cách tra: xem mục "Blast radius" dưới.
 
 ## Frontmatter
 
@@ -166,6 +175,24 @@ Khi `<task type="auto">` implement logic nghiệp vụ thật (tính toán, vali
 
 Không áp dụng cho task thuần config/setup/CSS/đổi tên — nếu không rõ ranh giới, ưu tiên viết test.
 
+## Blast radius (chỉ REQ `modify`/`remove`)
+
+Sửa code đang chạy thì phải biết ai đang dùng nó **trước khi** viết task — không phải sau khi test đỏ. Với mỗi REQ `modify`/`remove`, tra 3 thứ từ path ghi ở **Current** của block Delta:
+
+| Tra gì | Cách tra | Dùng để làm gì |
+|--------|----------|----------------|
+| **callers** | ai import/gọi file-hàm đó (grep tên symbol + đường import) | thêm vào `files_modified` nếu phải sửa theo; thêm vào `read_first` của task |
+| **tests đụng** | test có sẵn cover file đó hoặc caller của nó (theo `e2e_test_dir` + convention test ở `RULES-*`) | đưa lệnh chạy đúng các test đó vào `<verify>` của task |
+| **BHV có thể vỡ** | BHV nào của capability liệt kê file đó trong `Key files`, hoặc caller của nó | đối chiếu với `Regression guard` → `must_haves.preserved` |
+
+Độ sâu: **chỉ caller trực tiếp** (1 mức). Đi mức 2 chỉ khi caller trực tiếp là file re-export/barrel/wrapper mỏng không chứa logic — khi đó mức 2 mới là chỗ dùng thật. Không đi đệ quy toàn bộ cây gọi: hết context mà không thêm được quyết định nào.
+
+Kết quả tra ra:
+
+- Ghi vào `<impact>` của PLAN (để `review-plan` đối chiếu được, và để agent lúc execute không phải tra lại).
+- **BHV tra ra được mà `Regression guard` của REQ chưa có** → không tự thêm vào `preserved` rồi đi tiếp: quay lại `{phase}-REQUIREMENTS.md` bổ sung vào `Regression guard` trước, rồi copy xuống `preserved`. Giữ 1 nguồn duy nhất, tránh REQUIREMENTS và PLAN lệch nhau.
+- Caller nằm ngoài phạm vi phase (capability khác, module khác chủ sở hữu) → vẫn ghi vào `<impact>`, và nếu phải sửa nó thì thêm vào `files_modified`; nếu không định sửa, ghi rõ trong `<impact>` là "không sửa, giữ tương thích" — đó là ràng buộc cho task, không phải ghi chú suông.
+
 ## Must-haves
 
 ```yaml
@@ -220,6 +247,8 @@ Chỉ những gì agent không tự làm được (tài khoản, secret, thao t�
 - `autonomous: true` mà vẫn có `checkpoint:decision`/`checkpoint:human-action`
 - Plan sở hữu REQ `modify` nhưng task viết code mới song song thay vì sửa chỗ code ghi ở **Current** — sinh ra 2 đường code cùng chức năng
 - `must_haves.preserved` rỗng trong plan có REQ `modify`/`remove`
+- Plan sửa code đang chạy mà `<impact>` trống/thiếu callers — phát hiện ai dùng nó lúc execute là đã muộn, task phải mở rộng scope giữa đường
+- Tra caller đệ quy nhiều mức rồi liệt kê cả cây gọi vào `<impact>`
 
 ## Tham chiếu màn/logic đã có (phase/task khác)
 
@@ -232,6 +261,7 @@ Khi task cần "làm giống màn X" hoặc dùng logic của phase Y đã build
 3. Ánh xạ mọi `REQ-*` của phase vào ≥1 plan
 4. Gán wave / depends_on / files_modified
 4b. Copy `Regression guard` của mọi REQ plan sở hữu vào `must_haves.preserved`; REQ `modify`/`remove` → `read_first` của task phải có đúng path ghi ở **Current** của block Delta (không để agent lúc execute tự tìm chỗ code cũ)
+4c. REQ `modify`/`remove` → tra blast radius (mục Blast radius) và ghi `<impact>`; caller phải sửa → thêm vào `files_modified`; test có sẵn đụng tới → đưa lệnh chạy vào `<verify>` của task
 5. Viết task cụ thể + must_haves; task `auto` đụng business logic → kèm unit test thật trong `acceptance_criteria` (mục Unit test cho task auto)
 5b. Task có logic trùng/giống task khác (cùng phase, hoặc phase phụ thuộc qua `depends_on`) → gộp về 1 hàm/component chung, ghi rõ trong `read_first`/`action` là tái sử dụng — không để mỗi task viết bản riêng (xem `@gs-dev/references/rules-be.md`/`rules-fe.md` mục Tái sử dụng code)
 6. Đánh dấu `[e2e]` cho truth cần kiểm chứng UI thật (script Playwright, fallback MCP) ở verify-phase (mục Must-haves); nếu có, xác nhận `.planning/PROJECT.md` đã điền App Runtime (`app_url`/dev server cmd/`test_accounts`) — thiếu thì dừng, hỏi user điền trước

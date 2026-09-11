@@ -13,7 +13,7 @@ Thực thi một `.planning/phases/{phase}/{phase}-{plan}-PLAN.md`.
 ## Điều kiện tiên quyết
 
 1. Xác nhận STATE có Trạng thái plan = `reviewed` cho PLAN này (xem `@gs-dev/workflows/review-plan.md`); nếu chưa, dừng lại và chạy review-plan trước — trừ khi user ghi đè.
-2. Đọc frontmatter và task của PLAN.
+2. Đọc frontmatter, `<impact>` (nếu có) và task của PLAN.
 3. Đọc các file liệt kê trong `<context>`.
 4. Nếu có set `depends_on`, xác nhận SUMMARY trước đó đã tồn tại (trừ khi user ghi đè).
 5. Nếu `user_setup` cần secret/env còn thiếu, ghi `{phase}-USER-SETUP.md`, chạy `@gs-dev/workflows/update-state.md` (event `blocked`) để ghi vào bảng Blocker & setup cần user, rồi tạm dừng.
@@ -25,6 +25,7 @@ Thực thi một `.planning/phases/{phase}/{phase}-{plan}-PLAN.md`.
 2. Với mỗi task `auto`: đọc `<read_first>`, implement `<action>`, đạt `<verify>` và `<acceptance_criteria>`. Code viết ra phải tuân `RULES-BE.md`/`RULES-FE.md` tương ứng nếu file đó tồn tại (layer, naming, error handling, response format… theo đã khai).
 2b. Trước khi viết logic mới: tìm hàm/component/service đã có trong codebase làm việc tương tự — dùng lại. Nếu logic giống đang lặp ≥2 nơi (do task trước đó trong cùng PLAN, task khác, hoặc phase phụ thuộc qua `depends_on`), tách ra hàm/component dùng chung trước khi viết thêm bản mới — không copy-paste rồi sửa nhỏ (xem `RULES-BE.md`/`RULES-FE.md` mục Tái sử dụng code).
 2c. Nếu `<action>`/`<read_first>` tham chiếu "giống màn X" / "logic phase Y" mà chưa có path cụ thể: tra theo nguồn cấu trúc trước — `{phase}-SUMMARY.md` của Y (`key-files`, `must_haves.artifacts`) và ROADMAP (tên/mục tiêu phase Y) — để xác định đúng file/hàm. Chỉ grep/tự tìm text tự do trong codebase khi các nguồn đó không đủ hoặc thiếu.
+2d. PLAN có `<impact>`: coi danh sách ở đó là phạm vi đã được duyệt. Sửa caller nào thì caller đó phải có trong `files_modified`; phát hiện caller **chưa** được liệt kê mà bắt buộc phải sửa → không tự sửa lan ra: ghi vào Deviations của SUMMARY và trả về `review-execution.md` xử lý (scope của plan đã qua gate user, mở rộng âm thầm là scope creep). Caller mà `<impact>` ghi "không sửa, giữ tương thích" → giữ đúng chữ ký/hành vi cũ cho nó.
 3. Task `auto` đụng business logic: viết kèm unit test thật cùng lúc với code (xem `@gs-dev/phase-prompt.md` mục "Unit test cho task auto"); test pass là một phần `acceptance_criteria` — task đó chưa tính `done` nếu test fail.
 4. Với `checkpoint:decision`/`checkpoint:human-action`: chạy `@gs-dev/workflows/update-state.md` (event `checkpoint`) để ghi blocker + resume-signal vào STATE, rồi theo `checkpoints.md`; tạm dừng tới khi có resume-signal.
 4b. Với `checkpoint:human-verify`: **không** dừng. Ghi `what-built`/`how-to-verify` vào mục "Cần xem kỹ" của SUMMARY (xem `references/summary.md`), chạy tiếp task kế tiếp ngay — user sẽ xem đúng 1 lần ở `review-execution.md` Bước 3, không hỏi lại giữa lúc chạy.
@@ -33,7 +34,7 @@ Thực thi một `.planning/phases/{phase}/{phase}-{plan}-PLAN.md`.
 
 ## Sau khi xong task
 
-0. Sau khi mọi task trong PLAN đã hoàn thành (không còn task nào đang chờ, kể cả checkpoint): chạy lại toàn bộ test suite liên quan tới PLAN này (mọi unit test đã viết ở các task + test có sẵn đụng tới `files_modified`) để bắt regression. Ghi rõ lệnh đã chạy và kết quả pass/fail.
+0. Sau khi mọi task trong PLAN đã hoàn thành (không còn task nào đang chờ, kể cả checkpoint): chạy lại toàn bộ test suite liên quan tới PLAN này (mọi unit test đã viết ở các task + test có sẵn đụng tới `files_modified` + mọi test liệt kê ở `<impact>` mục "tests đụng") để bắt regression. Ghi rõ lệnh đã chạy và kết quả pass/fail.
 1. Test suite fail → coi task tương ứng chưa `done`; quay lại sửa, không được ghi SUMMARY tới khi suite pass — trừ khi fail đó là known-fail đã xác định rõ nguyên nhân ngoài phạm vi PLAN này; khi đó ghi rõ vào Deviations của SUMMARY kèm lý do, không được bỏ qua âm thầm.
 2. Test suite pass (hoặc known-fail đã ghi rõ) → ghi `{phase}-{plan}-SUMMARY.md` theo `references/summary.md`.
 3. Copy `requirements` của plan → `requirements-completed`.

@@ -43,6 +43,7 @@ Output dành cho @gs-dev/workflows/review-plan.md trước (gate bắt buộc); 
 - [ ] Mọi `REQ-*` của phase đã được ánh xạ; không có ID lạ
 - [ ] Frontmatter + task cụ thể + must_haves đầy đủ
 - [ ] PLAN có REQ `modify`/`remove`: `must_haves.preserved` khớp `Regression guard`, `read_first` có path ở **Current**
+- [ ] PLAN có REQ `modify`/`remove`: `<impact>` đã ghi (callers / tests đụng / BHV có thể vỡ)
 - [ ] STATE đã cập nhật (event planned)
 </quality_gate>
 ```

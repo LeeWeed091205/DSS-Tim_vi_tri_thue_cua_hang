@@ -25,6 +25,9 @@ Duyệt `.planning/phases/{phase}/{phase}-{plan}-PLAN.md` trước khi thực th
    - `must_haves.preserved` của PLAN chứa đúng các `{cap}:BHV-NN` ghi ở `Regression guard` của REQ đó (thiếu dòng nào = fail)
    - `read_first` của task liên quan chứa đúng path ghi ở **Current** của block Delta; `files_modified` chứa file đó
    - Task **sửa** chỗ code đó, không tạo file/hàm mới làm cùng việc song song. Đọc `action` để xác nhận; mơ hồ → fail, yêu cầu viết rõ sửa ở đâu
+   - `<impact>` tồn tại và tra thật: xác minh lại **1–2 caller** trong danh sách (mở file, xác nhận nó gọi thật) — `<impact>` bịa thì `files_modified` thiếu và plan sẽ vỡ scope lúc execute. Danh sách callers trống → chỉ pass khi PLAN ghi rõ đã tra và không có caller nào
+   - BHV liệt kê ở `<impact>` mục "BHV có thể vỡ" đều có mặt trong `must_haves.preserved`
+   - Test có sẵn liệt kê ở `<impact>` có lệnh chạy trong `<verify>` của task tương ứng
 4. Fail bất kỳ mục nào → dừng, gọi `@gs-dev/workflows/plan-phase.md` Mode `plan_fix` — chỉ sửa PLAN này, không chạy event `planned`, không đụng PLAN khác của phase; sau khi sửa, chạy lại Bước 1 cho PLAN này. Không sang Bước 2 tới khi Bước 1 pass.
 5. Pass toàn bộ → sang Bước 2.
 

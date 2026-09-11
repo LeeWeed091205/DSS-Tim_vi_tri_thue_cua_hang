@@ -19,6 +19,7 @@ Duy trì trạng thái phase — nguồn thật là `.planning/phases/{phase}/{p
 
 **Tầng 2 — `.planning/STATE.md` (dashboard global, đồng bộ lại — không tự suy diễn thêm):**
 4. Đúng **1 dòng** của phase này: Trạng thái, Next action tóm tắt, Blocker tóm tắt — copy nguyên từ tầng 1
+4b. Phase vừa chuyển sang `done`: xoá dòng đó khỏi bảng **Tiến độ theo phase**, append 1 dòng vào bảng **Lịch sử phase (đã done)** (Phase | Ngày done | Verification | Thư mục). Thư mục phase giữ nguyên chỗ cũ — các phase sau còn đọc `{phase}-SUMMARY.md` của nó
 5. Không đổi dòng của phase khác, không resort bảng — chỉ sửa đúng dòng của phase đang xử lý
 
 ## Theo từng event (ghi vào `{phase}-STATE.md`, rồi đồng bộ dòng tương ứng ở dashboard)
@@ -32,7 +33,7 @@ Duy trì trạng thái phase — nguồn thật là `.planning/phases/{phase}/{p
 | `plan_done` | Plan → `done` + link SUMMARY; REQ → `done` khi các plan sở hữu đã done; nếu đây là plan cuối cùng của phase → `done` → Trạng thái phase `executing` → `verifying`, next = verify-phase; nếu còn plan khác chưa `done` → Trạng thái phase giữ `executing`, next = plan tiếp theo |
 | `plan_failed` | Fire khi `review-execution.md` không thể đóng được vấn đề sau fix lặp lại, hoặc user chủ động dừng plan. Plan → `failed`; ghi lý do + blocker; Trạng thái phase → `blocked`; next = chờ user quyết định (sửa tay / plan lại / bỏ qua) |
 | `checkpoint` | Plan → `checkpoint`; blocker + resume-signal; Trạng thái phase giữ `executing`; next = chờ user |
-| `phase_verified` | Kết quả pass → Trạng thái phase `verifying` → `done`; bảng Verification. Pass thì `verify-phase.md` đã chạy `sync-capabilities.md` **trước** event này — nếu tầng capability chưa được ghi thì dừng, chạy sync trước, không set `done` (phase `done` mà hiện trạng chưa ghi làm phase sau đoán lại từ code). Kết quả gaps → Trạng thái phase `verifying` → `planning` (fix plan mới qua `plan-phase` mode `gap_closure`), bảng Verification; next = phase tiếp theo hoặc fix plan |
+| `phase_verified` | Kết quả pass → Trạng thái phase `verifying` → `done`; bảng Verification. Pass thì dòng dashboard chuyển từ bảng Tiến độ sang bảng **Lịch sử phase** (rule "Luôn cập nhật" 4b), và `verify-phase.md` đã chạy `sync-capabilities.md` **trước** event này — nếu tầng capability chưa được ghi thì dừng, chạy sync trước, không set `done` (phase `done` mà hiện trạng chưa ghi làm phase sau đoán lại từ code). Kết quả gaps → Trạng thái phase `verifying` → `planning` (fix plan mới qua `plan-phase` mode `gap_closure`), bảng Verification; next = phase tiếp theo hoặc fix plan |
 | `blocked` | Phase `blocked`; bảng blocker |
 
 ## Checklist
@@ -44,6 +45,7 @@ Duy trì trạng thái phase — nguồn thật là `.planning/phases/{phase}/{p
 [ ] {phase}-STATE.md: Decisions / blocker cập nhật
 [ ] {phase}-STATE.md: Bàn giao cho agent tiếp theo hành động được ngay
 [ ] Dashboard STATE.md: đúng 1 dòng của phase này đã đồng bộ khớp {phase}-STATE.md — không đụng dòng phase khác
+[ ] Phase vừa `done`: dòng đã chuyển sang bảng Lịch sử phase, không còn ở bảng Tiến độ
 ```
 
 Giữ cả 2 tầng ngắn gọn. Chi tiết thuộc về SUMMARY / VERIFICATION.

@@ -25,6 +25,8 @@ Dữ liệu sống của project nằm trong `.planning/` của repo (được t
 init → [adopt-codebase] → [explore-requirement] → plan-phase → review-plan → execute-plan → review-execution → verify-phase → [sync-capabilities] → update-state
 ```
 
+Phase `done` tự rời bảng tiến độ của `.planning/STATE.md` xuống bảng Lịch sử phase (do `update-state`). Thư mục phase giữ nguyên chỗ cũ vì phase sau còn tra `{phase}-SUMMARY.md` của nó; muốn dọn cả thư mục thì chạy `@gs-dev/workflows/archive-phase.md` — có chủ đích, vì nó phải quét và sửa mọi reference trỏ tới path cũ trước khi di chuyển.
+
 `review-plan` và `review-execution` là gate bắt buộc (`execute-plan` từ chối chạy nếu plan chưa `reviewed`) — không phải bước tùy chọn dù không xuất hiện trong sơ đồ rút gọn trước đây.
 
 `adopt-codebase` chỉ chạy cho **brownfield** (project đã có code sẵn), đúng một lần sau `init`: nó điền `PROJECT.md`/`RULES-*` từ code thật và dựng `.planning/capabilities/` — tầng ghi "hệ thống hiện tại làm gì" (`BHV-*`) mà brownfield bắt buộc phải có để `explore-requirement`/`plan-phase` không đoán hiện trạng. Greenfield bỏ qua.
@@ -115,6 +117,7 @@ shop-workspace/            (remote origin = shop/shop-workspace, remote upstream
     capabilities/
       order-list/
         order-list-CAPABILITY.md
+    changes/                 (chỉ khi dùng quick-change)
     phases/
       foundation/
         foundation-REQUIREMENTS.md

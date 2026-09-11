@@ -163,6 +163,20 @@ Pass → tự chạy `sync-capabilities.md`: ghi hành vi vừa kiểm chứng v
 
 Nếu có gap: chạy lại plan-phase ở chế độ `gap_closure`, thực thi fix plan, rồi verify lại.
 
+## 4.5 Dọn dẹp (tùy chọn)
+
+Phase `done` tự rời bảng "Tiến độ theo phase" của `.planning/STATE.md` xuống bảng "Lịch sử phase" — `update-state.md` làm, không cần gõ gì. Dashboard luôn chỉ hiện phase đang sống.
+
+Thư mục phase thì **giữ nguyên chỗ cũ**, vì phase sau còn tra `{phase}-SUMMARY.md` của nó. Project tích quá nhiều phase và muốn dọn cả thư mục:
+
+```
+@gs-dev/workflows/archive-phase.md
+
+Archive phase foundation, auth.
+```
+
+Nó quét và cập nhật mọi reference trỏ tới path cũ trước khi di chuyển, và từ chối archive phase mà phase đang sống còn phụ thuộc. Chạy có chủ đích, không tự động — di chuyển thư mục làm chết đường dẫn đã ghi trong capability/summary nếu quét sót.
+
 ## 5. Bàn giao State (State handoff)
 
 `update-state` chạy tự động ở cuối bước plan / execute / verify. Bạn cũng có thể chạy ép buộc:
@@ -194,6 +208,7 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
 | Verify phase | `@gs-dev/workflows/verify-phase.md` + phase (slug) |
 | Làm mới STATE | `@gs-dev/workflows/update-state.md` + event |
 | Ghi hiện trạng sau khi verify pass | `@gs-dev/workflows/sync-capabilities.md` + phase (thường tự chạy từ verify-phase) |
+| Dọn thư mục phase cũ (tùy chọn) | `@gs-dev/workflows/archive-phase.md` + danh sách slug |
 
 ## Sơ đồ artifact
 
@@ -212,6 +227,7 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
     {change}/
       {change}-CHANGE.md         (lane nhẹ — chỉ khi dùng quick-change)
   phases/
+    _archive/                    (chỉ khi đã chạy archive-phase)
     {phase}/
       {phase}-REQUIREMENTS.md
       {phase}-STATE.md
@@ -263,6 +279,8 @@ Nếu requirement chưa rõ, chạy `@gs-dev/workflows/explore-requirement.md` t
 | `Current` không tra ra được | Capability chưa adopt → chạy `adopt-codebase.md` mode `one-capability` |
 | Việc nhỏ mà phải qua 7 bước | Dùng `quick-change.md` (mục 1.3) — nếu đủ điều kiện lane |
 | Change ở lane nhẹ phình ra | `status: graduated` → workflow tự chuyển sang phase, không làm lại từ đầu |
+| Dashboard STATE.md quá dài | Phase `done` phải nằm ở bảng Lịch sử phase, không phải bảng Tiến độ — chạy `update-state.md` đúng event |
+| `@` path chết sau khi archive | Bước quét reference của `archive-phase.md` bị sót → sửa reference sang `.planning/phases/_archive/{phase}/` |
 | Execute bỏ qua verify | Agent phải chạy `<verify>` trước khi đánh dấu task xong |
 | Phase "done" nhưng vẫn lỗi | Chạy verify-phase; đóng gap bằng fix plan |
 | Path `@` chết (dead) | Attach file dưới `gs-dev/…` từ pack này |

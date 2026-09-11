@@ -21,4 +21,5 @@ File này chỉ còn **Phase Index** — mục tiêu tóm tắt, đường dẫn
 
 - Phase mới → **luôn append** 1 dòng ở cuối bảng, không insert giữa/reorder — tránh conflict khi nhiều PR cùng thêm phase một lúc.
 - Không renumber/reorder hàng loạt — chỉ cột **Thứ tự** của 1 dòng cụ thể được sửa tự do.
+- Cột **Thư mục** của 1 dòng chỉ đổi khi phase đó được archive (`@gs-dev/workflows/archive-phase.md` — trỏ sang `.planning/phases/_archive/{slug}/`). Không xoá dòng của phase đã archive: Phase Index là danh mục lịch sử, xoá đi là mất dấu và slug đó có thể bị tái dùng.
 - Conflict lúc merge (trùng slug, trùng vị trí append...) → xem `@gs-dev/references/merge-conflict.md`.

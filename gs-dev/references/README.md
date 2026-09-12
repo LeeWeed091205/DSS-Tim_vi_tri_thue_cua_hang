@@ -16,3 +16,4 @@
 | [user-setup.md](./user-setup.md) | Schema setup chỉ dành cho con người |
 | [planner-prompt.md](./planner-prompt.md) | Context khi spawn planner |
 | [optional/spec.md](./optional/spec.md) | WHAT-lock tùy chọn (không phải mặc định của Lean) |
+| [optional/design.md](./optional/design.md) | HOW-lock tùy chọn — phương án đã chốt, chỉ khi phase có ngã ba thật |

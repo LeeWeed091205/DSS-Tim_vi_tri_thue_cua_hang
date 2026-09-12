@@ -16,6 +16,7 @@ Token `{phase}` = **slug**, dùng thống nhất cho mọi loại file trong pha
 | `.planning/STATE.md` | Dashboard tổng hợp — 1 dòng/phase (global) |
 | `.planning/phases/{phase}/{phase}-REQUIREMENTS.md` | `REQ-*` ID, Acceptance, Phụ thuộc, must-haves của phase |
 | `.planning/phases/{phase}/{phase}-STATE.md` | Tiến độ + bàn giao (handoff) chi tiết của phase |
+| `.planning/phases/{phase}/{phase}-DESIGN.md` | Phương án đã chốt (HOW) — chỉ khi phase có ngã ba thật |
 | `.planning/CAPABILITIES.md` | Index capability — hệ thống hiện đang làm gì (global) |
 | `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` | `BHV-*` — hành vi hiện tại của 1 capability |
 
@@ -110,6 +111,8 @@ Sau khi hoàn thành, tạo `.planning/phases/{phase}/{phase}-{plan}-SUMMARY.md`
 Bỏ `checkpoints.md` khỏi `<execution_context>` khi plan không có task checkpoint nào.
 
 `<context>`: attach `{cap}-CAPABILITY.md` của mọi capability plan này chạm tới (1 dòng/capability). Plan chỉ có REQ `add` vào capability mới → bỏ dòng đó.
+
+Có `{phase}-DESIGN.md` → attach thêm dòng `@.planning/phases/{phase}/{phase}-DESIGN.md` vào `<context>`. Task không được đi ngược phương án ở mục **Quyết định** của nó.
 
 `<impact>`: **bắt buộc** khi plan sở hữu ít nhất 1 REQ `Kind = modify | remove`; bỏ hẳn block này khi mọi REQ của plan là `add`. Cách tra: xem mục "Blast radius" dưới.
 

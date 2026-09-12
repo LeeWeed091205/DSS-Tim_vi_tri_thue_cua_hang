@@ -350,6 +350,7 @@ Cột **Lệnh** dùng cho Claude Code (gõ `/gs` để autocomplete hiện đ�
       {phase}-REQUIREMENTS.md
       {phase}-STATE.md
       {phase}-SPEC.md            (chỉ khi đã chạy explore-requirement)
+      {phase}-DESIGN.md          (chỉ khi phase có ngã ba thật về cách làm)
       {phase}-01-PLAN.md
       {phase}-01-SUMMARY.md
       {phase}-VERIFICATION.md
@@ -382,10 +383,31 @@ Chỉ `checkpoint:decision`/`checkpoint:human-action` làm plan tạm dừng:
 
 Secret/config bên ngoài: xem `@gs-dev/references/user-setup.md`.
 
-## SPEC tùy chọn
+## SPEC và DESIGN (đều tùy chọn)
 
-Lean **không** bắt buộc phải có SPEC. `{phase}-REQUIREMENTS.md` `REQ-*` + plan-phase là đủ.
-Nếu requirement chưa rõ, chạy `/gs-explore <phase>` trước (agent khác: `@gs-dev/workflows/explore-requirement.md`) — nó làm rõ cùng bạn rồi ghi phần WHAT đã chốt vào output theo template của `gs-dev/references/optional/spec.md` (`{phase}-SPEC.md`).
+Lean **không** bắt buộc có file nào trong hai file này. `{phase}-REQUIREMENTS.md` `REQ-*` + plan-phase là đủ.
+
+| File | Trả lời | Tạo khi |
+|------|---------|---------|
+| `{phase}-SPEC.md` | **WHAT** — Current/Target/Acceptance, Boundaries | Requirement còn mơ hồ → `/gs-explore` làm rõ rồi ghi |
+| `{phase}-DESIGN.md` | **HOW** — chọn phương án nào, vì sao, loại cái gì | Phase có **ngã ba thật** về cách làm (xem trigger dưới) |
+
+`/gs-explore` tự đề xuất tạo `DESIGN` khi gặp **ít nhất một**:
+
+- ≥2 phương án khả thi mà `files_modified` / `preserved` / số caller bị chạm **khác nhau đáng kể**
+- Quyết định **khó đảo**: schema DB, contract API đã publish, chọn thư viện nền, chiến lược migration
+- Phương án chạm ≥2 capability
+
+Không trigger nào đúng → bỏ qua. Phase chỉ có một cách làm hiển nhiên mà vẫn viết DESIGN là thủ tục rỗng.
+
+Brownfield hay rơi vào đây hơn: một REQ `modify` thường có ≥2 cách thật sự khác nhau — sửa tại chỗ / thêm adapter giữ tương thích / refactor rồi mới sửa — blast radius khác hẳn nhau.
+
+Có DESIGN thì:
+
+- `/gs-plan` coi nó là nguồn chân lý cho **cách làm** — task không tự chọn hướng khác; thấy phương án sai thì **dừng**, sửa DESIGN trước
+- `/gs-review-plan` có thêm design gate: task đi ngược quyết định = fail
+- Mỗi **Câu hỏi còn mở** trong DESIGN phải thành một task `checkpoint:decision`
+- Phase pass verify → mục **Quyết định** được copy sang `PROJECT.md` → Key decisions. DESIGN ở lại làm dấu vết (giữ cả phương án bị loại kèm lý do)
 
 ## Xử lý sự cố (Troubleshooting)
 

@@ -18,5 +18,6 @@ Mode:
 - REQ `modify`/`remove` phải có block **Delta chi tiết** với `Current` trỏ `{cap}:BHV-NN` thật và có `path:line`; thiếu → dừng.
 - Tra **blast radius** rồi ghi `<impact>`; copy `Regression guard` vào `must_haves.preserved`.
 - Không tự bịa `REQ-*`.
+- Có `{phase}-DESIGN.md` → nó là nguồn chân lý cho **cách làm**: task theo đúng phương án ở mục Quyết định; thấy phương án sai khi đi vào chi tiết thì **dừng**, báo user sửa DESIGN trước. Mỗi **Câu hỏi còn mở** phải thành một task `checkpoint:decision`.
 
 Xong thì báo user lệnh tiếp theo: `/gs-review-plan <đường dẫn PLAN vừa ghi>`.

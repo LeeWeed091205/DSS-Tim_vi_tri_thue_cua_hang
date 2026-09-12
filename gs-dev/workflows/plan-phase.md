@@ -10,6 +10,7 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 - `.planning/PROJECT.md`, `ROADMAP.md` (Phase Index), `STATE.md` (dashboard)
 - `.planning/phases/{phase}/{phase}-REQUIREMENTS.md`, `{phase}-STATE.md`
 - `.planning/phases/{phase}/{phase}-SPEC.md` (nếu có — xem `@gs-dev/workflows/explore-requirement.md`)
+- `.planning/phases/{phase}/{phase}-DESIGN.md` (nếu có — phương án đã chốt, xem `@gs-dev/references/optional/design.md`)
 - `.planning/CAPABILITIES.md`, `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` của capability phase chạm tới (nguồn hiện trạng cho REQ `modify`/`remove`)
 
 ## Điều kiện tiên quyết
@@ -19,6 +20,8 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 3. Không tự bịa `REQ-*` ID nếu `{phase}-REQUIREMENTS.md` chưa có.
 4. Nếu bất kỳ `REQ-*` nào của phase có Acceptance mơ hồ/placeholder hoặc còn điểm chưa rõ, và chưa có `{phase}-SPEC.md`, dừng lại và chạy `@gs-dev/workflows/explore-requirement.md` trước — không đoán mò scope.
 5. Nếu `{phase}-SPEC.md` đã tồn tại, nó là nguồn chân lý (source of truth) cho scope/acceptance; văn bản `{phase}-REQUIREMENTS.md` chỉ là phụ.
+5b. Nếu `{phase}-DESIGN.md` đã tồn tại, nó là nguồn chân lý cho **cách làm**: task phải theo phương án ở mục **Quyết định**, không tự chọn hướng khác. Thấy phương án đó sai/không khả thi khi đi vào chi tiết → **dừng**, báo user sửa DESIGN trước, rồi mới plan lại; không lặng lẽ plan theo hướng khác.
+5c. `{phase}-DESIGN.md` có mục **Câu hỏi còn mở** → mỗi câu phải thành một task `checkpoint:decision` trong plan sở hữu phần việc đó. Không tự quyết hộ user.
 6. Mọi `REQ-*` phải có `Kind` + `Capability`. Thiếu → dừng, chạy `@gs-dev/workflows/explore-requirement.md` (Bước 0) — không tự gán.
 7. Mọi REQ `Kind = modify | remove` phải có block **Delta chi tiết** với **Current** trỏ `{cap}:BHV-NN` thật và có `path:line`. Thiếu path, hoặc trỏ tới BHV không tồn tại trong `{cap}-CAPABILITY.md` → dừng, quay lại `explore-requirement.md` Bước 0. Plan một REQ `modify` mà không biết code cũ ở đâu thì agent lúc execute sẽ viết đường code thứ hai song song.
 8. `Kind = modify|remove` trỏ tới capability chưa có file `{cap}-CAPABILITY.md` → dừng, chạy `@gs-dev/workflows/adopt-codebase.md` (mode `one-capability`) cho capability đó trước.
@@ -34,6 +37,7 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
    - Task cụ thể với `read_first`, `verify`, `acceptance_criteria`
    - `must_haves` đầy đủ, gồm `preserved` copy từ `Regression guard` của các REQ plan sở hữu
    - `<impact>` (bắt buộc khi plan có REQ `modify`/`remove`): callers, tests đụng, BHV có thể vỡ — từ bước 1b
+   - Có DESIGN → `<context>` attach thêm `{phase}-DESIGN.md`; `<action>` của task ghi rõ đang theo quyết định nào
    - Caller phải sửa → có trong `files_modified`; test có sẵn đụng tới → lệnh chạy nằm trong `<verify>` của task
    - REQ `modify`/`remove`: `read_first` của task ghi đúng path ở **Current**; `files_modified` gồm file đó
    - `<context>` attach `{cap}-CAPABILITY.md` của capability plan chạm tới
@@ -53,6 +57,7 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 - [ ] Frontmatter đầy đủ
 - [ ] Plan có REQ `modify`/`remove` → `must_haves.preserved` không rỗng và mỗi dòng là `{cap}:BHV-NN` thật
 - [ ] Plan có REQ `modify`/`remove` → `<impact>` có callers (hoặc ghi rõ "không có caller nào" sau khi đã tra) và tests đụng
+- [ ] Có `{phase}-DESIGN.md` → không task nào đi ngược phương án đã chốt; mọi **Câu hỏi còn mở** đã thành task `checkpoint:decision`
 - [ ] 2–3 task mỗi plan
 
 ## Mode: gap_closure

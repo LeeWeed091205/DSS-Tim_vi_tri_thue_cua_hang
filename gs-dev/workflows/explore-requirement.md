@@ -14,7 +14,8 @@ Biến một yêu cầu — có thể chỉ là 1 dòng text thô, chưa có pha
 - `.planning/CAPABILITIES.md` (index capability — để biết capability nào đang tồn tại)
 - `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` của capability liên quan (nguồn hiện trạng — `BHV-*`)
 - `@gs-dev/references/capability.md` (hợp đồng `BHV-*`)
-- `@gs-dev/references/optional/spec.md` (template output)
+- `@gs-dev/references/optional/spec.md` (template output — WHAT)
+- `@gs-dev/references/optional/design.md` (template output — HOW, chỉ khi gặp trigger ở bước 8b)
 - `@gs-dev/references/state.md` (hợp đồng section dashboard — chỉ cần khi tạo phase mới)
 
 ## Khi nào chạy
@@ -80,9 +81,14 @@ Phase mà mọi REQ đều `Kind = add` và capability đều mới (greenfield 
 6. Lặp lại các lượt hỏi tới khi mọi `REQ-*` **của phase hiện tại** đã liệt kê có đủ **Current / Target / Acceptance** cụ thể (xem template `optional/spec.md`). Nếu user nói "đủ rồi, đi plan luôn" trước đó, dừng lại ở đó — không cố ép thêm độ chính xác vượt quá mức được yêu cầu.
 7. Ghi `.planning/phases/{phase}/{phase}-SPEC.md` theo `@gs-dev/references/optional/spec.md`, điền bằng các câu trả lời đã chốt — không để lại placeholder ở những requirement mà user đã trả lời.
 8. Nếu câu trả lời làm đổi scope, priority, tách/gộp REQ, hoặc loại trừ điều gì đó: cập nhật bảng Requirements + cột Acceptance trong `{phase}-REQUIREMENTS.md` cho phase, và ghi các mục bị loại trừ vào SPEC mục **Boundaries → Out of scope**. Đổi scope có thể đổi cả `Kind`/`Capability`/`Regression guard` — chạy lại Bước 0 cho REQ bị đổi, không để bảng Requirements và block Delta lệch nhau.
+8b. **Chốt HOW nếu có ngã ba thật.** Kiểm 3 trigger ở `@gs-dev/references/optional/design.md` mục "Khi nào tạo": ≥2 phương án mà blast radius khác nhau đáng kể / quyết định khó đảo (schema, contract API, thư viện nền, chiến lược migration) / phương án chạm ≥2 capability.
+   - Không trigger nào đúng → **bỏ qua bước này**, đi tiếp. Phase chỉ có một cách làm hiển nhiên mà vẫn viết DESIGN là thủ tục rỗng.
+   - Có trigger → tra blast radius của **từng** phương án (cùng cách tra như `@gs-dev/phase-prompt.md` mục Blast radius: caller trực tiếp của path ở `Current`, `BHV-*` của capability liệt kê file đó trong `Key files`). Trình bày bảng so sánh cho user qua `AskUserQuestion` — mỗi option là một phương án kèm blast radius và rủi ro, **không** đưa một phương án đoán mò đội lốt option.
+   - User chốt → ghi `.planning/phases/{phase}/{phase}-DESIGN.md` theo `@gs-dev/references/optional/design.md`: Bối cảnh, bảng Phương án đã cân nhắc (giữ cả phương án bị loại kèm lý do), Quyết định, Non-goals, Câu hỏi còn mở.
+   - Quyết định user chưa chốt được → đưa vào mục **Câu hỏi còn mở** và ghi rõ sẽ chốt bằng task `checkpoint:decision` ở plan nào. Không tự quyết hộ.
 9. Chạy `@gs-dev/workflows/update-state.md` (event `explored`):
    - Next action (trong `{phase}-STATE.md`) → `@gs-dev/workflows/plan-phase.md {phase}`
-   - Context cho lượt agent tiếp theo (trong `{phase}-STATE.md`) → ghi chú "`{phase}-SPEC.md` đã chốt, đọc nó trước khi plan". Nếu có phase mới tách ra ở bước 3 chưa làm rõ, ghi thêm danh sách các phase đó và nhắc chạy `explore-requirement.md` (Mode: làm rõ phase) cho từng cái.
+   - Context cho lượt agent tiếp theo (trong `{phase}-STATE.md`) → ghi chú "`{phase}-SPEC.md` đã chốt, đọc nó trước khi plan"; nếu có `{phase}-DESIGN.md` thì ghi thêm "`{phase}-DESIGN.md` đã chốt phương án, task phải theo". Nếu có phase mới tách ra ở bước 3 chưa làm rõ, ghi thêm danh sách các phase đó và nhắc chạy `explore-requirement.md` (Mode: làm rõ phase) cho từng cái.
 
 ## Quy tắc
 
@@ -104,9 +110,10 @@ Phase mà mọi REQ đều `Kind = add` và capability đều mới (greenfield 
 - [ ] BHV mới phát hiện lúc tra hiện trạng đã được ghi vào `{cap}-CAPABILITY.md`
 - [ ] Mọi `REQ-*` của phase hiện tại có Current / Target / Acceptance không còn placeholder (hoặc user đã chủ động chốt giữ nguyên)
 - [ ] `{phase}-SPEC.md` đã ghi
+- [ ] (Nếu gặp trigger ở bước 8b) `{phase}-DESIGN.md` đã ghi: bảng phương án có blast radius tra được, phương án bị loại có lý do, quyết định có ghi hệ quả cho plan
 - [ ] Bảng Requirements / cột Acceptance trong `{phase}-REQUIREMENTS.md` đã cập nhật ở chỗ đã làm rõ
 - [ ] `{phase}-STATE.md` next action trỏ tới `plan-phase`
 
 ## Tiếp theo
 
-`@gs-dev/workflows/plan-phase.md {phase}` — `plan-phase` đọc `{phase}-SPEC.md` trước nếu có, và coi nó là nguồn chân lý cho scope/acceptance, ưu tiên hơn văn bản `{phase}-REQUIREMENTS.md`.
+`@gs-dev/workflows/plan-phase.md {phase}` — `plan-phase` đọc `{phase}-SPEC.md` trước nếu có, và coi nó là nguồn chân lý cho **scope/acceptance**, ưu tiên hơn văn bản `{phase}-REQUIREMENTS.md`. Có `{phase}-DESIGN.md` thì đó là nguồn chân lý cho **cách làm** — task không được tự chọn hướng khác.

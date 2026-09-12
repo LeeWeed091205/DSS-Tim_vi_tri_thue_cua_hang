@@ -12,6 +12,6 @@ Thứ tự bắt buộc:
 1. **Kiểm `must_haves.preserved` trước `truths`.** Vỡ 1 dòng `preserved` = **gap**, phase không được `done` dù mọi truth mới đều pass.
 2. Truth có tiền tố `[e2e]` → kiểm qua UI thật (script Playwright trước, MCP khi fallback). Thiếu App Runtime trong `PROJECT.md` → dừng, hỏi user điền, **không đoán URL/lệnh**.
 3. Ghi `{phase}-VERIFICATION.md`, trình bày cho user duyệt.
-4. Pass → chạy `sync-capabilities` (ghi BHV) **trước** `update-state` event `phase_verified`. Gaps → bỏ qua sync, tầng hiện trạng giữ nguyên.
+4. Pass → copy mục **Quyết định** của `{phase}-DESIGN.md` (nếu có) sang `PROJECT.md` → Key decisions, rồi chạy `sync-capabilities` (ghi BHV), **rồi mới** `update-state` event `phase_verified`. Gaps → bỏ qua sync, tầng hiện trạng giữ nguyên.
 
 Có gaps thì báo user: `/gs-plan <phase> gap_closure`.

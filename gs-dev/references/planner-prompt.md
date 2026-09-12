@@ -28,6 +28,9 @@ Context bọc ngoài (wrapper) khi spawn một planner. Quy tắc nằm ở `@gs
 @gs-dev/references/user-setup.md
 @gs-dev/references/checkpoints.md
 
+**Design đã chốt (tùy chọn — nếu file tồn tại):**
+@.planning/phases/{phase_dir}/{phase_dir}-DESIGN.md
+
 **Gap closure (tùy chọn):**
 @.planning/phases/{phase_dir}/{phase_dir}-VERIFICATION.md
 @.planning/phases/{phase_dir}/*-SUMMARY.md
@@ -44,6 +47,7 @@ Output dành cho @gs-dev/workflows/review-plan.md trước (gate bắt buộc); 
 - [ ] Frontmatter + task cụ thể + must_haves đầy đủ
 - [ ] PLAN có REQ `modify`/`remove`: `must_haves.preserved` khớp `Regression guard`, `read_first` có path ở **Current**
 - [ ] PLAN có REQ `modify`/`remove`: `<impact>` đã ghi (callers / tests đụng / BHV có thể vỡ)
+- [ ] Có DESIGN: không task nào đi ngược phương án đã chốt; Câu hỏi còn mở đã thành `checkpoint:decision`
 - [ ] STATE đã cập nhật (event planned)
 </quality_gate>
 ```

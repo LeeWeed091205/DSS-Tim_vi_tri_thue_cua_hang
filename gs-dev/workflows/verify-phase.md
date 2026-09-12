@@ -9,6 +9,7 @@ Kiểm chứng `must_haves` của phase so với codebase. Task hoàn thành ≠
 - `.planning/phases/{phase}/{phase}-REQUIREMENTS.md`, `{phase}-STATE.md` (nguồn chính)
 - `.planning/PROJECT.md` (mục App Runtime — `app_url`/dev server cmd/`test_accounts`; cần khi phase có truth `[e2e]`)
 - `.planning/ROADMAP.md`, `STATE.md` (global — chỉ cập nhật cuối, xem `update-state.md`)
+- `.planning/phases/{phase}/{phase}-DESIGN.md` (nếu có — mục Quyết định được copy sang PROJECT.md ở bước 11)
 - `.planning/CAPABILITIES.md` và `.planning/capabilities/{cap}/{cap}-CAPABILITY.md` của capability phase này chạm tới (đọc để đối chiếu hiện trạng; ghi ở bước 11 qua `sync-capabilities.md`)
 
 ## Các bước
@@ -69,10 +70,11 @@ Chỉ chạy khi phase có ≥1 truth mang tiền tố `[e2e]`. Đây là lần 
 10. **Duyệt cùng user**: trình bày toàn bộ `VERIFICATION.md` (bảng Truths — đặc biệt kết quả kiểm chứng UI cho các truth `[e2e]` — Artifacts, Key links, Coverage, Gaps) cho user xem trước khi chốt.
    - User đồng ý → sang bước 11.
    - User phát hiện thêm gap → bổ sung vào mục Gaps của `VERIFICATION.md`, cập nhật lại trước khi sang bước 11.
-11. **Kết quả pass** → chạy `@gs-dev/workflows/sync-capabilities.md {phase}`: ghi hành vi vừa kiểm chứng vào tầng capability (`.planning/capabilities/{cap}/{cap}-CAPABILITY.md` + index `.planning/CAPABILITIES.md`). Kết quả `gaps` → bỏ qua bước này, hành vi chưa chắc thì chưa được ghi vào tầng hiện trạng.
-12. Chạy `@gs-dev/workflows/update-state.md` (event `phase_verified`) — dù kết quả pass hay gaps; event này tự xử lý cả 2 case (pass → `done`, gaps → `planning`).
-13. Khi có **gaps**: sau khi update-state chạy xong, tạo fix plan (`plan-phase` mode `gap_closure`); không đánh dấu phase done.
+11. **Kết quả pass** và phase có `{phase}-DESIGN.md` → copy mục **Quyết định** của nó sang `.planning/PROJECT.md` mục **Key decisions**, mỗi quyết định 1 entry append-only dạng `[YYYY-MM-DD] **[Quyết định]** — chọn [X], vì [lý do]` (kèm phase slug). Chỉ copy quyết định đã thật sự ship — quyết định bị đổi giữa chừng thì copy bản cuối, không copy bản bị bỏ. DESIGN giữ nguyên tại chỗ làm dấu vết (gồm cả phương án bị loại); `PROJECT.md` mới là nơi tra quyết định cấp project.
+12. **Kết quả pass** → chạy `@gs-dev/workflows/sync-capabilities.md {phase}`: ghi hành vi vừa kiểm chứng vào tầng capability (`.planning/capabilities/{cap}/{cap}-CAPABILITY.md` + index `.planning/CAPABILITIES.md`). Kết quả `gaps` → bỏ qua bước này, hành vi chưa chắc thì chưa được ghi vào tầng hiện trạng.
+13. Chạy `@gs-dev/workflows/update-state.md` (event `phase_verified`) — dù kết quả pass hay gaps; event này tự xử lý cả 2 case (pass → `done`, gaps → `planning`).
+14. Khi có **gaps**: sau khi update-state chạy xong, tạo fix plan (`plan-phase` mode `gap_closure`); không đánh dấu phase done.
 
 ## Xong khi
 
-VERIFICATION.md đã ghi (gồm bằng chứng kiểm chứng UI cho mọi truth `[e2e]`); user đã xem/duyệt VERIFICATION.md; nếu pass thì tầng capability đã đồng bộ qua `sync-capabilities.md`; STATE phản ánh `done` hoặc các gap còn lại.
+VERIFICATION.md đã ghi (gồm bằng chứng kiểm chứng UI cho mọi truth `[e2e]`); user đã xem/duyệt VERIFICATION.md; nếu pass thì quyết định trong DESIGN (nếu có) đã copy sang PROJECT.md và tầng capability đã đồng bộ qua `sync-capabilities.md`; STATE phản ánh `done` hoặc các gap còn lại.

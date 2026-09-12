@@ -53,6 +53,17 @@
           "update_state"
         ],
         "note": "Mọi event thuộc đúng 1 phase: ghi {phase}-STATE.md trước, đồng bộ 1 dòng dashboard sau."
+      },
+      {
+        "id": "design",
+        "label": "Chốt phương án (HOW)",
+        "focus": [
+          "explore_requirement",
+          "design",
+          "plan_phase",
+          "review_plan"
+        ],
+        "note": "DESIGN chỉ sinh khi có ngã ba thật. Có rồi thì task không được đi ngược phương án đã chốt."
       }
     ],
     "legend": {
@@ -88,7 +99,7 @@
     },
     {
       "id": "state",
-      "label": "Hiện trạng + state"
+      "label": "Artifact chốt + state"
     }
   ],
   "mainPath": [
@@ -108,6 +119,15 @@
       "label": "explore-requirement",
       "sublabel": "Bước 0: chốt hiện trạng",
       "width": 152
+    },
+    {
+      "id": "design",
+      "lane": "state",
+      "col": 1,
+      "type": "external",
+      "label": "{phase}-DESIGN.md",
+      "sublabel": "phương án đã chốt",
+      "width": 140
     },
     {
       "id": "plan_phase",
@@ -200,6 +220,19 @@
       "variant": "emphasis"
     },
     {
+      "from": "explore_requirement",
+      "to": "design",
+      "label": "có ngã ba thật",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "from": "design",
+      "to": "plan_phase",
+      "label": "ràng buộc cách làm",
+      "variant": "dashed"
+    },
+    {
       "from": "plan_phase",
       "to": "review_plan",
       "variant": "emphasis"
@@ -280,8 +313,7 @@
       "dot": "emerald",
       "title": "Hai gate cứng",
       "items": [
-        "review-plan chặn execute-plan: PLAN chưa reviewed thì execute từ chối chạy",
-        "review-execution chặn plan_done: SUMMARY, diff, smoke UI phải qua user",
+        "review-plan chặn execute-plan; review-execution chặn plan_done",
         "verify kiểm preserved trước truths — vỡ hành vi cũ là gap, không phải cảnh báo"
       ]
     },
@@ -290,7 +322,7 @@
       "title": "Nhánh fail quay đúng chỗ",
       "items": [
         "review-plan fail → mode plan_fix / task_fix, không fire event planned",
-        "review-execution fail → mode fix; lặp không hội tụ → plan_failed, phase blocked",
+        "review-execution fail → mode fix; không hội tụ → plan_failed, phase blocked",
         "verify gaps → mode gap_closure, phase về reviewing, đi lại đủ 2 gate"
       ]
     },
@@ -299,8 +331,7 @@
       "title": "Không vẽ ở khung này",
       "items": [
         "Event khác: explored, planned, plan_reviewed, plan_started, checkpoint, blocked",
-        "init, adopt-codebase, archive-phase → sơ đồ gs-dev-entry",
-        "Lane nhẹ quick-change → sơ đồ gs-dev-quick-change"
+        "init, adopt-codebase, archive-phase → sơ đồ gs-dev-entry; lane nhẹ → gs-dev-quick-change"
       ]
     }
   ]

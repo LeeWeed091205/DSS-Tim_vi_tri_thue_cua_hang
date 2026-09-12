@@ -14,4 +14,4 @@ Thứ tự bắt buộc:
 3. Ghi `{phase}-VERIFICATION.md`, trình bày cho user duyệt.
 4. Pass → copy mục **Quyết định** của `{phase}-DESIGN.md` (nếu có) sang `PROJECT.md` → Key decisions, rồi chạy `sync-capabilities` (ghi BHV), **rồi mới** `update-state` event `phase_verified`. Gaps → bỏ qua sync, tầng hiện trạng giữ nguyên.
 
-Có gaps thì báo user: `/gs-plan <phase> gap_closure`.
+Có gaps thì báo user: `/gs:plan <phase> gap_closure`.

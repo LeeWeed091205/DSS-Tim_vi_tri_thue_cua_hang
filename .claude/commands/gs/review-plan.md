@@ -13,4 +13,4 @@ Nhắc lại điều dễ bỏ:
 - Fail → gọi `plan-phase` Mode `plan_fix` / `task_fix`, **không** chạy `update-state`, rồi check lại đúng PLAN đó.
 - Phase có nhiều PLAN → review hết mọi PLAN rồi mới fire `plan_reviewed`; chưa xong thì chưa được execute cái nào.
 
-Xong thì báo user: `/gs-execute <đường dẫn PLAN>`.
+Xong thì báo user: `/gs:execute <đường dẫn PLAN>`.

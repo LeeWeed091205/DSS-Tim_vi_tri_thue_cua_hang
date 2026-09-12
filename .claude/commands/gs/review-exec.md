@@ -14,4 +14,4 @@ Nhắc lại điều dễ bỏ:
 - PLAN đụng UI/FE → Bước 2 smoke bằng script Playwright (fallback MCP), phạm vi đúng phần PLAN này vừa làm. Không tắt dev server ở bước này.
 - Fail lặp không hội tụ, hoặc user dừng → event `plan_failed`, không lặp vô hạn.
 
-Pass hết 3 bước thì tự chạy `update-state` event `plan_done`. Còn plan khác → `/gs-execute <plan kế tiếp>`; hết plan → `/gs-verify <phase>`.
+Pass hết 3 bước thì tự chạy `update-state` event `plan_done`. Còn plan khác → `/gs:execute <plan kế tiếp>`; hết plan → `/gs:verify <phase>`.

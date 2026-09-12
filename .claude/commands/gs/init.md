@@ -10,4 +10,4 @@ argument-hint: [tên project] [stack] [goal]
 Nhớ 2 điều của workflow đó:
 
 - Phải hỏi "project này có phải project app không" để quyết định điền App Runtime và tạo `RULES-BE.md`/`RULES-FE.md`.
-- `init` **không tạo phase nào**. Xong thì báo user bước tiếp theo: repo đã có code sẵn → `/gs-adopt`; repo trống → `/gs-explore <mô tả yêu cầu đầu tiên>`.
+- `init` **không tạo phase nào**. Xong thì báo user bước tiếp theo: repo đã có code sẵn → `/gs:adopt`; repo trống → `/gs:explore <mô tả yêu cầu đầu tiên>`.

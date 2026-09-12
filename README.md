@@ -10,7 +10,7 @@ Repo này (root) đã đóng gói sẵn đúng hình dạng 1 workspace: pack th
   .mcp.json
   .gitignore
   .claude/
-    commands/gs-*.md            11 slash command cho Claude Code (thuộc pack, commit)
+    commands/gs/*.md            11 slash command /gs:* cho Claude Code (thuộc pack, commit)
     settings.local.json         (cá nhân, không commit)
   gs-dev/
     USER-GUIDE.md          Hướng dẫn sử dụng
@@ -19,7 +19,7 @@ Repo này (root) đã đóng gói sẵn đúng hình dạng 1 workspace: pack th
     references/             Template & contract
 ```
 
-Dữ liệu sống của project nằm trong `.planning/` của repo (được tạo bởi init). Thư mục này là pack tái sử dụng — dùng cá nhân thì copy `gs-dev/` **và** `.claude/commands/` vào repo của bạn (thiếu `.claude/commands/` thì mất lệnh `/gs-*`, `@` vẫn chạy). Dùng cho team nhiều project: xem mục "Dùng cho team nhiều project" bên dưới (mô hình fork + upstream).
+Dữ liệu sống của project nằm trong `.planning/` của repo (được tạo bởi init). Thư mục này là pack tái sử dụng — dùng cá nhân thì copy `gs-dev/` **và** `.claude/commands/` vào repo của bạn (thiếu `.claude/commands/` thì mất lệnh `/gs:*`, `@` vẫn chạy). Dùng cho team nhiều project: xem mục "Dùng cho team nhiều project" bên dưới (mô hình fork + upstream).
 
 ## Vòng lặp (Loop)
 
@@ -27,7 +27,7 @@ Dữ liệu sống của project nằm trong `.planning/` của repo (được t
 init → [adopt-codebase] → [explore-requirement] → plan-phase → review-plan → execute-plan → review-execution → verify-phase → [sync-capabilities] → update-state
 ```
 
-Phase `done` tự rời bảng tiến độ của `.planning/STATE.md` xuống bảng Lịch sử phase (do `update-state`). Thư mục phase giữ nguyên chỗ cũ vì phase sau còn tra `{phase}-SUMMARY.md` của nó; muốn dọn cả thư mục thì chạy `/gs-archive <slug>…` — có chủ đích, vì nó phải quét và sửa mọi reference trỏ tới path cũ trước khi di chuyển.
+Phase `done` tự rời bảng tiến độ của `.planning/STATE.md` xuống bảng Lịch sử phase (do `update-state`). Thư mục phase giữ nguyên chỗ cũ vì phase sau còn tra `{phase}-SUMMARY.md` của nó; muốn dọn cả thư mục thì chạy `/gs:archive <slug>…` — có chủ đích, vì nó phải quét và sửa mọi reference trỏ tới path cũ trước khi di chuyển.
 
 `review-plan` và `review-execution` là gate bắt buộc (`execute-plan` từ chối chạy nếu plan chưa `reviewed`) — không phải bước tùy chọn dù không xuất hiện trong sơ đồ rút gọn trước đây.
 
@@ -35,7 +35,7 @@ Phase `done` tự rời bảng tiến độ của `.planning/STATE.md` xuống b
 
 `sync-capabilities` chạy tự động từ `verify-phase` khi verify **pass**: đẩy hành vi vừa kiểm chứng vào tầng capability, để phase sau tra được hiện trạng thay vì đọc lại code.
 
-Việc **nhỏ** (≤3 task, 1 subsystem, ≤1 capability, không cần `[e2e]`/secret) không đi vòng này: dùng `/gs-change <mô tả>` — 1 file `.planning/changes/{change}/{change}-CHANGE.md`, 1 gate trước khi code + 1 gate sau. Vượt ngưỡng giữa đường thì graduate thành phase, mang theo hiện trạng/impact đã tra. Phần brownfield không bị cắt: `modify`/`remove` vẫn cần `BHV-NN` + `path:line` và vẫn sync capability.
+Việc **nhỏ** (≤3 task, 1 subsystem, ≤1 capability, không cần `[e2e]`/secret) không đi vòng này: dùng `/gs:change <mô tả>` — 1 file `.planning/changes/{change}/{change}-CHANGE.md`, 1 gate trước khi code + 1 gate sau. Vượt ngưỡng giữa đường thì graduate thành phase, mang theo hiện trạng/impact đã tra. Phần brownfield không bị cắt: `modify`/`remove` vẫn cần `BHV-NN` + `path:line` và vẫn sync capability.
 
 `explore-requirement` là bước tùy chọn: chạy khi requirement của một phase còn mơ hồ (hoặc chưa có phase tương ứng), để làm rõ cùng user trước khi `plan-phase` phải đoán mò.
 
@@ -46,7 +46,7 @@ Khi nhiều project (mỗi project gồm các repo code riêng, vd `BE/`, `FE/`)
 ```
 myproject-workspace/          repo riêng của project (fork từ gs-dev gốc)
   gs-dev/                      pack — pull từ upstream để nhận cải tiến
-  .claude/commands/            slash command /gs-* — cũng pull từ upstream
+  .claude/commands/gs/         slash command /gs:* — cũng pull từ upstream
   .mcp.json
   .planning/                   sinh bởi init.md — KHÔNG tồn tại ở upstream, không bao giờ conflict khi merge
   BE/                          clone riêng, .git riêng — thêm tên vào .gitignore (xem placeholder có sẵn)
@@ -57,7 +57,7 @@ myproject-workspace/          repo riêng của project (fork từ gs-dev gốc)
 
 1. Clone repo `gs-dev` gốc về làm workspace của project → đổi tên remote đó thành `upstream`.
 2. Tạo 1 repo rỗng riêng cho project, add làm remote `origin`, push nhánh đầu.
-3. Chạy `/gs-init` (agent khác: `@gs-dev/workflows/init.md`) → sinh `.planning/`.
+3. Chạy `/gs:init` (agent khác: `@gs-dev/workflows/init.md`) → sinh `.planning/`.
 4. Clone các repo code (`BE`, `FE`...) vào làm subfolder của workspace.
 5. Điền tên các folder đó vào `.gitignore` (placeholder có sẵn) — tên tuỳ project, không hardcode được ở template gốc.
 6. Commit, push lên `origin`. Team clone `origin` (không phải `gs-dev` gốc) để làm việc.
@@ -70,7 +70,7 @@ git merge upstream/main    # hoặc rebase, theo convention team
 git push origin main
 ```
 
-Merge sạch vì `.planning/` không tồn tại ở upstream — không bao giờ đụng nhau. Điều kiện giữ sạch: **không sửa trực tiếp file trong `gs-dev/` và `.claude/commands/gs-*.md`** ở workspace của project (lệnh riêng của project thì đặt tên **không** bắt đầu bằng `gs-` → không bao giờ đụng upstream) — customization riêng project đi qua `.planning/RULES-BE.md`/`RULES-FE.md` (ngoài `gs-dev/`, đúng chỗ đã thiết kế sẵn cho việc này, xem `@gs-dev/workflows/init.md`). Sửa thẳng trong `gs-dev/` tạo local change, dễ conflict ở lần merge sau.
+Merge sạch vì `.planning/` không tồn tại ở upstream — không bao giờ đụng nhau. Điều kiện giữ sạch: **không sửa trực tiếp file trong `gs-dev/` và `.claude/commands/gs/*.md`** ở workspace của project (lệnh riêng của project đặt **ngoài** thư mục `gs/` — vd `.claude/commands/<project>/` → khác namespace, không bao giờ đụng upstream) — customization riêng project đi qua `.planning/RULES-BE.md`/`RULES-FE.md` (ngoài `gs-dev/`, đúng chỗ đã thiết kế sẵn cho việc này, xem `@gs-dev/workflows/init.md`). Sửa thẳng trong `gs-dev/` tạo local change, dễ conflict ở lần merge sau.
 
 ### Ví dụ cụ thể
 
@@ -87,10 +87,10 @@ git remote add origin <git-host>/shop/shop-workspace.git
 git push -u origin main
 
 # 3. Init planning cho project "shop" (chạy qua AI agent, không phải lệnh shell)
-#    /gs-init          (agent khác: @gs-dev/workflows/init.md)
+#    /gs:init          (agent khác: @gs-dev/workflows/init.md)
 #    Init planning for project "shop". Stack: ... Goal: ...
 #    → sinh ra .planning/PROJECT.md, ROADMAP.md, STATE.md, CAPABILITIES.md (chưa có phase nào)
-#    Repo đã có code sẵn → chạy tiếp /gs-adopt trước khi tạo phase đầu tiên
+#    Repo đã có code sẵn → chạy tiếp /gs:adopt trước khi tạo phase đầu tiên
 
 # 4. Clone 2 repo code vào làm subfolder
 git clone <git-host>/shop/shop-be.git shop-be
@@ -139,13 +139,15 @@ shop-workspace/            (remote origin = shop/shop-workspace, remote upstream
 
 ## Slash command (Claude Code)
 
-Pack có sẵn 11 lệnh `/gs-*` trong `.claude/commands/` — clone/copy workspace về là dùng được, không cài gì thêm. Gõ `/gs` để autocomplete hiện đủ danh sách.
+Pack có sẵn 11 lệnh `/gs:*` trong `.claude/commands/gs/` — clone/copy workspace về là dùng được, không cài gì thêm. Gõ `/gs` để autocomplete hiện đủ danh sách.
+
+Đặt trong thư mục con `gs/` để namespace theo pack (giống `commands/opsx/` của OpenSpec): workspace về sau thêm bộ lệnh khác thì mỗi bộ một thư mục, không trộn vào nhau và không bao giờ đụng tên.
 
 ```
-/gs-init                 /gs-plan <phase>              /gs-verify <phase>
-/gs-adopt                /gs-review-plan <path>        /gs-change <mô tả>
-/gs-explore <phase>      /gs-execute <path>            /gs-archive <slug>…
-                         /gs-review-exec <path>        /gs-state <event> <phase>
+/gs:init                 /gs:plan <phase>              /gs:verify <phase>
+/gs:adopt                /gs:review-plan <path>        /gs:change <mô tả>
+/gs:explore <phase>      /gs:execute <path>            /gs:archive <slug>…
+                         /gs:review-exec <path>        /gs:state <event> <phase>
 ```
 
 Mỗi lệnh là wrapper mỏng trỏ về đúng workflow trong `gs-dev/workflows/` — không có logic riêng, nên pack vẫn chạy nguyên vẹn với agent khác (Cursor…) qua dạng `@gs-dev/workflows/...`. Bảng ánh xạ đầy đủ: [USER-GUIDE.md](./gs-dev/USER-GUIDE.md) mục Cheat sheet.

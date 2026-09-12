@@ -10,7 +10,7 @@ Cách chạy vòng lặp phát triển Lean với pack cục bộ này.
 | `gs-dev/phase-prompt.md` | Cách viết `PLAN.md` |
 | `gs-dev/references/` | Template và contract |
 | `gs-dev/diagrams/` | Sơ đồ workflow (HTML mở bằng trình duyệt) — xem [diagrams/README.md](./diagrams/README.md) |
-| `.claude/commands/gs-*.md` | 11 slash command cho Claude Code — wrapper mỏng gọi đúng workflow tương ứng |
+| `.claude/commands/gs/*.md` | 11 slash command `/gs:*` cho Claude Code — wrapper mỏng gọi đúng workflow tương ứng |
 | `.planning/` | Dữ liệu project sống **của bạn** (không thuộc bản copy của pack) |
 | `.planning/capabilities/` | Hiện trạng hệ thống (`BHV-*`) — cần cho brownfield, xem mục 1.2 |
 | `.planning/changes/` | Việc nhỏ làm ở lane nhẹ, xem mục 1.3 |
@@ -23,14 +23,14 @@ Chưa quen luồng: mở `gs-dev/diagrams/*.html` bằng trình duyệt — `gs-
 
 - Có git repo (khuyến nghị)
 - Một AI agent có thể `@`-attach file (Cursor, Claude Code, v.v.)
-- Claude Code: 11 slash command `/gs-*` có sẵn trong `.claude/commands/` của workspace này — không cần cài gì. Gõ `/gs` để xem danh sách. Chưa thấy gợi ý thì mở lại session
+- Claude Code: 11 slash command `/gs:*` có sẵn trong `.claude/commands/gs/` của workspace này — không cần cài gì. Gõ `/gs` để xem danh sách. Chưa thấy gợi ý thì mở lại session
 - Thư mục `gs-dev/` này nằm trong repo (hoặc path bạn có thể attach)
 - Team nhiều project/nhiều repo code (BE/FE...) dùng chung `gs-dev`: đọc `README.md` mục "Dùng cho team nhiều project" trước khi init (mô hình fork + upstream)
 
 ## 1. Khởi tạo planning pack
 
 ```
-/gs-init
+/gs:init
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -61,7 +61,7 @@ Nếu trả lời project này là **project app**: `init.md` hỏi thêm `app_u
 Bỏ qua mục này nếu project làm từ đầu (greenfield).
 
 ```
-/gs-adopt
+/gs:adopt
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -90,7 +90,7 @@ Capability phát hiện muộn (phase sau chạm vào vùng code chưa adopt) �
 ## 1.3 Việc nhỏ → lane nhẹ (không cần phase)
 
 ```
-/gs-change sửa filter đơn hàng không reset khi đổi tab
+/gs:change sửa filter đơn hàng không reset khi đổi tab
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -114,7 +114,7 @@ Phần brownfield **không** được cắt ở lane này: `modify`/`remove` v�
 ## 1.5 Tạo/explore một phase (bắt buộc cho phase đầu tiên và mọi phase sau)
 
 ```
-/gs-explore auth
+/gs:explore auth
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -132,7 +132,7 @@ Nếu phase `auth` chưa có trong ROADMAP Phase Index → chạy **Mode: tạo 
 ## 2. Lập plan cho một phase
 
 ```
-/gs-plan auth
+/gs:plan auth
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -159,7 +159,7 @@ Mọi `REQ-*` trong `auth-REQUIREMENTS.md` của phase đó phải xuất hiện
 ## 2.5 Review plan (bắt buộc trước khi execute)
 
 ```
-/gs-review-plan .planning/phases/auth/auth-01-PLAN.md
+/gs:review-plan .planning/phases/auth/auth-01-PLAN.md
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -177,7 +177,7 @@ Agent tự check coverage/checklist trước, rồi trình bày từng task đ�
 ## 3. Thực thi plan (theo wave)
 
 ```
-/gs-execute .planning/phases/auth/auth-01-PLAN.md
+/gs:execute .planning/phases/auth/auth-01-PLAN.md
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -202,7 +202,7 @@ Nguyên tắc chung:
 ## 3.5 Review execution (bắt buộc trước khi ghi nhận xong)
 
 ```
-/gs-review-exec .planning/phases/auth/auth-01-PLAN.md
+/gs:review-exec .planning/phases/auth/auth-01-PLAN.md
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -222,7 +222,7 @@ Agent tự check SUMMARY + diff trước, rồi bạn approve/reject. Pass xong 
 Sau khi mọi plan đã có SUMMARY:
 
 ```
-/gs-verify auth
+/gs:verify auth
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -241,7 +241,7 @@ Verify kiểm 2 loại: `must_haves.preserved` (hành vi cũ **không được v
 
 Pass → tự chạy `sync-capabilities.md`: ghi hành vi vừa kiểm chứng vào `.planning/capabilities/` để phase sau tra được hiện trạng.
 
-Nếu có gap: chạy `/gs-plan <phase> gap_closure`, thực thi fix plan, rồi verify lại.
+Nếu có gap: chạy `/gs:plan <phase> gap_closure`, thực thi fix plan, rồi verify lại.
 
 ## 4.5 Dọn dẹp (tùy chọn)
 
@@ -250,7 +250,7 @@ Phase `done` tự rời bảng "Tiến độ theo phase" của `.planning/STATE.
 Thư mục phase thì **giữ nguyên chỗ cũ**, vì phase sau còn tra `{phase}-SUMMARY.md` của nó. Project tích quá nhiều phase và muốn dọn cả thư mục:
 
 ```
-/gs-archive foundation auth
+/gs:archive foundation auth
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -270,7 +270,7 @@ Nó quét và cập nhật mọi reference trỏ tới path cũ trước khi di 
 `update-state` chạy tự động ở cuối bước plan / execute / verify. Bạn cũng có thể chạy ép buộc:
 
 ```
-/gs-state plan_done auth auth-01
+/gs:state plan_done auth auth-01
 ```
 
 <details><summary>Agent không phải Claude Code (Cursor…)</summary>
@@ -291,33 +291,33 @@ Luôn đọc mục **Context for next agent turn** trong `{phase}-STATE.md` củ
 
 ## Bảng tra nhanh lệnh (Cheat sheet)
 
-Cột **Lệnh** dùng cho Claude Code (gõ `/gs` để autocomplete hiện đủ). Cột **Prompt** dùng cho agent khác — hai dạng chạy cùng một workflow, không cái nào thay cái nào.
+Cột **Lệnh** dùng cho Claude Code (gõ `/gs` để autocomplete hiện đủ — 11 lệnh nằm trong namespace `gs` nên không đụng bộ lệnh khác của workspace). Cột **Prompt** dùng cho agent khác — hai dạng chạy cùng một workflow, không cái nào thay cái nào.
 
 | Mục tiêu | Lệnh (Claude Code) | Prompt (agent khác) |
 |------|--------|--------|
-| Project mới | `/gs-init` | `@gs-dev/workflows/init.md` + tên/stack/goal |
-| Project có code sẵn (brownfield) | `/gs-adopt` | `@gs-dev/workflows/adopt-codebase.md` (sau init) |
-| Adopt lẻ 1 capability | `/gs-adopt one-capability <cap>` | như trên + "mode one-capability" |
-| Việc nhỏ (≤3 task, 1 subsystem) | `/gs-change <mô tả>` | `@gs-dev/workflows/quick-change.md` + mô tả |
-| Tạo phase / làm rõ requirement | `/gs-explore <phase\|mô tả>` | `@gs-dev/workflows/explore-requirement.md` + phase (slug) hoặc mô tả thô |
-| Plan phase | `/gs-plan <phase>` | `@gs-dev/workflows/plan-phase.md` + phase (slug) |
-| Plan đóng gap | `/gs-plan <phase> gap_closure` | như trên + "mode gap_closure" |
-| Review plan | `/gs-review-plan <path PLAN>` | `@gs-dev/workflows/review-plan.md` + đường dẫn PLAN |
-| Chạy một plan | `/gs-execute <path PLAN>` | `@gs-dev/workflows/execute-plan.md` + đường dẫn PLAN |
-| Review execution | `/gs-review-exec <path PLAN>` | `@gs-dev/workflows/review-execution.md` + đường dẫn PLAN |
-| Verify phase | `/gs-verify <phase>` | `@gs-dev/workflows/verify-phase.md` + phase (slug) |
-| Làm mới STATE | `/gs-state <event> <phase> [plan]` | `@gs-dev/workflows/update-state.md` + event |
-| Dọn thư mục phase cũ (tùy chọn) | `/gs-archive <slug>…` | `@gs-dev/workflows/archive-phase.md` + danh sách slug |
+| Project mới | `/gs:init` | `@gs-dev/workflows/init.md` + tên/stack/goal |
+| Project có code sẵn (brownfield) | `/gs:adopt` | `@gs-dev/workflows/adopt-codebase.md` (sau init) |
+| Adopt lẻ 1 capability | `/gs:adopt one-capability <cap>` | như trên + "mode one-capability" |
+| Việc nhỏ (≤3 task, 1 subsystem) | `/gs:change <mô tả>` | `@gs-dev/workflows/quick-change.md` + mô tả |
+| Tạo phase / làm rõ requirement | `/gs:explore <phase\|mô tả>` | `@gs-dev/workflows/explore-requirement.md` + phase (slug) hoặc mô tả thô |
+| Plan phase | `/gs:plan <phase>` | `@gs-dev/workflows/plan-phase.md` + phase (slug) |
+| Plan đóng gap | `/gs:plan <phase> gap_closure` | như trên + "mode gap_closure" |
+| Review plan | `/gs:review-plan <path PLAN>` | `@gs-dev/workflows/review-plan.md` + đường dẫn PLAN |
+| Chạy một plan | `/gs:execute <path PLAN>` | `@gs-dev/workflows/execute-plan.md` + đường dẫn PLAN |
+| Review execution | `/gs:review-exec <path PLAN>` | `@gs-dev/workflows/review-execution.md` + đường dẫn PLAN |
+| Verify phase | `/gs:verify <phase>` | `@gs-dev/workflows/verify-phase.md` + phase (slug) |
+| Làm mới STATE | `/gs:state <event> <phase> [plan]` | `@gs-dev/workflows/update-state.md` + event |
+| Dọn thư mục phase cũ (tùy chọn) | `/gs:archive <slug>…` | `@gs-dev/workflows/archive-phase.md` + danh sách slug |
 | Ghi hiện trạng sau khi verify pass | — (tự chạy từ verify-phase) | `@gs-dev/workflows/sync-capabilities.md` + phase |
 
 `sync-capabilities` cố ý **không có lệnh**: nó luôn được `verify-phase`/`quick-change` gọi đúng thời điểm; gõ tay là sai thứ tự.
 
 ### Quy tắc đối số
 
-- Thiếu đối số → lệnh vẫn chạy, agent hỏi lại. `/gs-plan` một mình sẽ hỏi phase nào, **không tự đoán**.
+- Thiếu đối số → lệnh vẫn chạy, agent hỏi lại. `/gs:plan` một mình sẽ hỏi phase nào, **không tự đoán**.
 - Đối số 1 là danh tính chính: phase slug, đường dẫn PLAN, hoặc mô tả việc.
 - Đối số 2 là mode: `gap_closure`, `one-capability`.
-- `/gs-change` nhận cả câu tự nhiên, không cần dấu nháy.
+- `/gs:change` nhận cả câu tự nhiên, không cần dấu nháy.
 
 ### `/` và `@` khác nhau ở đâu
 
@@ -377,7 +377,7 @@ Chỉ `checkpoint:decision`/`checkpoint:human-action` làm plan tạm dừng:
 
 1. Đọc khối checkpoint (`decision` / `human-action`)
 2. Trả lời đúng bằng **resume-signal**
-3. Chat mới → gõ lại `/gs-execute <đường dẫn PLAN đó>` trước khi đưa resume-signal (agent khác: attach lại `@gs-dev/workflows/execute-plan.md` cùng file PLAN)
+3. Chat mới → gõ lại `/gs:execute <đường dẫn PLAN đó>` trước khi đưa resume-signal (agent khác: attach lại `@gs-dev/workflows/execute-plan.md` cùng file PLAN)
 
 `checkpoint:human-verify` không tạm dừng — agent tự ghi lại và chạy tiếp; bạn xem đúng 1 lần ở bước review-execution (3.5), không cần resume-signal riêng.
 
@@ -389,10 +389,10 @@ Lean **không** bắt buộc có file nào trong hai file này. `{phase}-REQUIRE
 
 | File | Trả lời | Tạo khi |
 |------|---------|---------|
-| `{phase}-SPEC.md` | **WHAT** — Current/Target/Acceptance, Boundaries | Requirement còn mơ hồ → `/gs-explore` làm rõ rồi ghi |
+| `{phase}-SPEC.md` | **WHAT** — Current/Target/Acceptance, Boundaries | Requirement còn mơ hồ → `/gs:explore` làm rõ rồi ghi |
 | `{phase}-DESIGN.md` | **HOW** — chọn phương án nào, vì sao, loại cái gì | Phase có **ngã ba thật** về cách làm (xem trigger dưới) |
 
-`/gs-explore` tự đề xuất tạo `DESIGN` khi gặp **ít nhất một**:
+`/gs:explore` tự đề xuất tạo `DESIGN` khi gặp **ít nhất một**:
 
 - ≥2 phương án khả thi mà `files_modified` / `preserved` / số caller bị chạm **khác nhau đáng kể**
 - Quyết định **khó đảo**: schema DB, contract API đã publish, chọn thư viện nền, chiến lược migration
@@ -404,8 +404,8 @@ Brownfield hay rơi vào đây hơn: một REQ `modify` thường có ≥2 cách
 
 Có DESIGN thì:
 
-- `/gs-plan` coi nó là nguồn chân lý cho **cách làm** — task không tự chọn hướng khác; thấy phương án sai thì **dừng**, sửa DESIGN trước
-- `/gs-review-plan` có thêm design gate: task đi ngược quyết định = fail
+- `/gs:plan` coi nó là nguồn chân lý cho **cách làm** — task không tự chọn hướng khác; thấy phương án sai thì **dừng**, sửa DESIGN trước
+- `/gs:review-plan` có thêm design gate: task đi ngược quyết định = fail
 - Mỗi **Câu hỏi còn mở** trong DESIGN phải thành một task `checkpoint:decision`
 - Phase pass verify → mục **Quyết định** được copy sang `PROJECT.md` → Key decisions. DESIGN ở lại làm dấu vết (giữ cả phương án bị loại kèm lý do)
 
@@ -413,16 +413,16 @@ Có DESIGN thì:
 
 | Vấn đề | Cách xử lý |
 |---------|-----|
-| Agent tự bịa requirement | Điền `REQ-*` vào `{phase}-REQUIREMENTS.md`; chạy lại `/gs-plan <phase>` |
+| Agent tự bịa requirement | Điền `REQ-*` vào `{phase}-REQUIREMENTS.md`; chạy lại `/gs:plan <phase>` |
 | Agent viết code mới song song thay vì sửa code cũ | REQ bị gán `Kind = add` sai; sửa thành `modify` + điền block Delta chi tiết (Current có `path:line`), plan lại |
 | Sửa tính năng này làm vỡ tính năng khác | `Regression guard` của REQ để trống → `must_haves.preserved` rỗng → verify không chặn. Điền BHV cần giữ vào Regression guard, plan lại. Vỡ ở chỗ không ai ngờ → `<impact>` của PLAN thiếu caller |
-| `Current` không tra ra được | Capability chưa adopt → `/gs-adopt one-capability <cap>` |
-| Việc nhỏ mà phải qua 7 bước | Dùng `/gs-change <mô tả>` (mục 1.3) — nếu đủ điều kiện lane |
+| `Current` không tra ra được | Capability chưa adopt → `/gs:adopt one-capability <cap>` |
+| Việc nhỏ mà phải qua 7 bước | Dùng `/gs:change <mô tả>` (mục 1.3) — nếu đủ điều kiện lane |
 | Change ở lane nhẹ phình ra | `status: graduated` → workflow tự chuyển sang phase, không làm lại từ đầu |
 | Dashboard STATE.md quá dài | Phase `done` phải nằm ở bảng Lịch sử phase, không phải bảng Tiến độ — chạy `update-state.md` đúng event |
 | `@` path chết sau khi archive | Bước quét reference của `archive-phase.md` bị sót → sửa reference sang `.planning/phases/_archive/{phase}/` |
 | Execute bỏ qua verify | Agent phải chạy `<verify>` trước khi đánh dấu task xong |
-| Phase "done" nhưng vẫn lỗi | Chạy `/gs-verify <phase>`; đóng gap bằng `/gs-plan <phase> gap_closure` |
+| Phase "done" nhưng vẫn lỗi | Chạy `/gs:verify <phase>`; đóng gap bằng `/gs:plan <phase> gap_closure` |
 | Path `@` chết (dead) | Attach file dưới `gs-dev/…` từ pack này |
-| Gõ `/gs` không ra lệnh nào | `.claude/commands/` chưa có trong workspace (clone/copy thiếu), hoặc cần mở lại session |
-| STATE cũ (stale) | Chạy `/gs-state <event> <phase>` |
+| Gõ `/gs` không ra lệnh nào | `.claude/commands/gs/` chưa có trong workspace (clone/copy thiếu), hoặc cần mở lại session |
+| STATE cũ (stale) | Chạy `/gs:state <event> <phase>` |

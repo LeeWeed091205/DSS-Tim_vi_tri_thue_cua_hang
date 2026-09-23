@@ -15,7 +15,7 @@ Thực thi một `.planning/phases/{phase}/{phase}-{plan}-PLAN.md`.
 1. Xác nhận STATE có Trạng thái plan = `reviewed` cho PLAN này (xem `@gs-dev/workflows/review-plan.md`); nếu chưa, dừng lại và chạy review-plan trước — trừ khi user ghi đè.
 2. Đọc frontmatter, `<impact>` (nếu có) và task của PLAN.
 3. Đọc các file liệt kê trong `<context>`.
-4. Nếu có set `depends_on`, xác nhận SUMMARY trước đó đã tồn tại (trừ khi user ghi đè).
+4. Nếu có set `depends_on`, xác nhận SUMMARY trước đó đã tồn tại (trừ khi user ghi đè). SUMMARY đó có mục "Ảnh hưởng PLAN khác" nhắc tới PLAN này mà chưa xử lý (hoặc `{phase}-STATE.md` có blocker tương ứng) → dừng, báo user chọn `plan_fix` PLAN này trước hay chạy tiếp theo PLAN cũ.
 5. Nếu `user_setup` cần secret/env còn thiếu, ghi `{phase}-USER-SETUP.md`, chạy `@gs-dev/workflows/update-state.md` (event `blocked`) để ghi vào bảng Blocker & setup cần user, rồi tạm dừng.
 
 ## Quy tắc
@@ -44,7 +44,7 @@ Thực thi một `.planning/phases/{phase}/{phase}-{plan}-PLAN.md`.
 
 1. Input: PLAN.md, SUMMARY.md, danh sách vấn đề fail (agent-check hoặc user reject).
 2. Chỉ sửa đúng vấn đề đã liệt kê — không mở rộng scope, không đụng task/file khác ngoài vấn đề đó (trừ khi vấn đề chính là scope creep cần revert).
-3. Cập nhật SUMMARY (Deviations/Issues) nếu hành vi thực tế đổi sau fix.
+3. Cập nhật SUMMARY (Deviations/Issues) nếu hành vi thực tế đổi sau fix. Fix đổi file/symbol/chữ ký hàm/endpoint/schema/route so với PLAN → ghi rõ tên cũ → tên mới vào Deviations (`review-execution.md` mục "Sau khi xong" dùng danh sách này để quét PLAN chưa execute).
 4. Không chạy `update-state.md` ở mode này.
 5. Trả điều khiển về `@gs-dev/workflows/review-execution.md`, tiếp tục đúng bước vừa fail.
 

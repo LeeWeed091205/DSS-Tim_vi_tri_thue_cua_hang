@@ -71,12 +71,12 @@ Tạo các file `PLAN.md` có thể thực thi cho một phase.
 3. Không chạy `update-state.md` — STATE chưa đổi ở mode này; `review-plan.md` sẽ tự cập nhật STATE khi toàn bộ review hoàn tất (event `plan_reviewed`).
 4. Trả điều khiển về `@gs-dev/workflows/review-plan.md`, tiếp tục Bước 2 từ đúng task vừa sửa.
 
-## Mode: plan_fix (gọi từ `review-plan.md` Bước 1 khi agent-check fail)
+## Mode: plan_fix (gọi từ `review-plan.md` Bước 1 khi agent-check fail, hoặc từ `review-execution.md` mục "Sau khi xong" khi PLAN trước lệch làm PLAN này lỗi thời)
 
-1. Input: PLAN.md đang review, danh sách mục fail (coverage thiếu, checklist item sai, frontmatter lỗi...).
+1. Input: PLAN.md cần sửa, danh sách mục fail (coverage thiếu, checklist item sai, frontmatter lỗi...) hoặc danh sách điểm lệch từ SUMMARY của PLAN trước (tên cũ → tên mới).
 2. Chỉ sửa PLAN.md đó cho hết các mục fail đã liệt kê — không đụng PLAN khác của phase, không chạy lại toàn bộ Bước "Các bước" phía trên cho các plan khác.
 3. Không chạy `update-state.md` — event `planned` không fire ở mode này (tránh reset dòng plan của các PLAN khác trong phase về `todo`).
-4. Trả điều khiển về `@gs-dev/workflows/review-plan.md`, chạy lại Bước 1 cho đúng PLAN vừa sửa.
+4. Trả điều khiển về `@gs-dev/workflows/review-plan.md`, chạy lại Bước 1 cho đúng PLAN vừa sửa (gọi từ `review-execution.md` → xong review lại thì trả về `review-execution.md`).
 
 ## Xong khi
 

@@ -30,7 +30,7 @@
           "verify_phase",
           "plan_phase"
         ],
-        "note": "Mỗi gate fail có mode sửa riêng và quay lại đúng bước vừa fail. Gaps đẩy phase về lại plan-phase, đi lại đủ 2 gate."
+        "note": "Gate fail → mode sửa riêng, quay lại đúng bước fail. Code lệch PLAN → review lại PLAN chưa execute. Gaps → plan-phase, đi lại 2 gate."
       },
       {
         "id": "brownfield",
@@ -200,7 +200,7 @@
       "col": 1,
       "type": "messagebus",
       "label": "plan_fix · task_fix",
-      "sublabel": "sửa đúng PLAN đó",
+      "sublabel": "sửa đúng PLAN bị nêu",
       "width": 140
     },
     {
@@ -283,6 +283,13 @@
       "role": "return"
     },
     {
+      "from": "review_execution",
+      "to": "review_plan",
+      "label": "lệch → review lại PLAN chưa execute",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
       "from": "verify_phase",
       "to": "plan_phase",
       "label": "gaps → mode gap_closure",
@@ -322,7 +329,7 @@
       "title": "Nhánh fail quay đúng chỗ",
       "items": [
         "review-plan fail → mode plan_fix / task_fix, không fire event planned",
-        "review-execution fail → mode fix; không hội tụ → plan_failed, phase blocked",
+        "review-execution fail → mode fix; code lệch PLAN → review lại PLAN chưa execute; không hội tụ → plan_failed",
         "verify gaps → mode gap_closure, phase về reviewing, đi lại đủ 2 gate"
       ]
     },

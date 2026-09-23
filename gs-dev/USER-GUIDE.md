@@ -215,7 +215,7 @@ Review execution của .planning/phases/auth/auth-01-PLAN.md
 
 </details>
 
-Agent tự check SUMMARY + diff trước, rồi bạn approve/reject. Pass xong mới chạy `update-state` (event `plan_done`).
+Agent tự check SUMMARY + diff trước, rồi bạn approve/reject. Code thực tế lệch PLAN (Deviations, hoặc fix đổi tên hàm/API/schema) → agent quét các PLAN chưa execute của phase, liệt kê PLAN bị ảnh hưởng để bạn chọn sửa ngay (`plan_fix` + review lại) hoặc để sau (ghi vào SUMMARY + blocker). Xong mới chạy `update-state` (event `plan_done`).
 
 ## 4. Verify (kiểm chứng) phase
 

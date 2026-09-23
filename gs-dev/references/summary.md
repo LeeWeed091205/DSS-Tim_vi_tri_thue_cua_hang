@@ -62,6 +62,9 @@ Không có — hoặc liệt kê kèm verification
 ## Sự cố gặp phải (Issues)
 Không có — hoặc liệt kê
 
+## Ảnh hưởng PLAN khác
+Không có — hoặc liệt kê mỗi PLAN chưa execute bị lệch: PLAN + điểm lệch (PLAN ghi gì / thực tế là gì) + trạng thái xử lý (`plan_fix` xong / để sau) — ghi ở `review-execution.md` mục "Sau khi xong"
+
 ## Cần xem kỹ (checkpoint:human-verify)
 Không có — hoặc liệt kê mỗi item: `what-built` + `how-to-verify` (từ task `checkpoint:human-verify` gặp trong lúc chạy, chưa qua user xem — xem 1 lần ở `review-execution.md` Bước 3)
 

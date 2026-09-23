@@ -48,6 +48,10 @@ Duyệt `.planning/phases/{phase}/{phase}-{plan}-PLAN.md` trước khi thực th
 
 Khi PLAN hiện tại pass review (Bước 1 + Bước 2): không execute ngay. Còn PLAN khác trong phase chưa review → lặp lại Bước 1–2 cho PLAN kế tiếp. Chỉ khi mọi PLAN của phase đã pass review mới sang mục "Sau khi xong".
 
+## Review lại 1 PLAN (gọi từ `review-execution.md` sau `plan_fix` lan truyền)
+
+Chỉ chạy Bước 1 + cho user duyệt đúng các task vừa sửa của PLAN đó. Không chạy mục "Sau khi xong", không fire `plan_reviewed` (phase đang `executing`, Trạng thái plan giữ nguyên `todo`/`reviewed`). Pass → trả điều khiển về `review-execution.md`.
+
 ## Sau khi xong
 
 Khi mọi PLAN của phase đã pass review:

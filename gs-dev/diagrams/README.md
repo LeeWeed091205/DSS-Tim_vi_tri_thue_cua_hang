@@ -4,7 +4,7 @@ Sơ đồ workflow của pack gs-dev. Mở file `.html` bằng trình duyệt �
 
 | File | Nội dung |
 |------|----------|
-| [gs-dev-phase-loop.html](./gs-dev-phase-loop.html) | Vòng lặp phase: đường chính + 2 gate cứng + mọi nhánh fail (`plan_fix`/`task_fix`, mode `fix`, `gap_closure`) + `{phase}-DESIGN.md` (chốt phương án) + `sync-capabilities`/`update-state` |
+| [gs-dev-phase-loop.html](./gs-dev-phase-loop.html) | Vòng lặp phase: đường chính + 2 gate cứng + mọi nhánh fail (`plan_fix`/`task_fix`, mode `fix`, `gap_closure`) + lan truyền sang PLAN chưa execute khi code lệch PLAN + `{phase}-DESIGN.md` (chốt phương án) + `sync-capabilities`/`update-state` |
 | [gs-dev-entry.html](./gs-dev-entry.html) | Vào việc: `init` → `adopt-codebase` (greenfield vs brownfield), chọn lane phase hay lane nhẹ, `graduated`, tầng hiện trạng, `archive-phase` |
 | [gs-dev-quick-change.html](./gs-dev-quick-change.html) | Vòng đời một quick-change: `draft` → `confirmed` → `in_progress` → verify+review → `done`, kèm `graduated` và `failed` |
 

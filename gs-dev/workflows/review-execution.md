@@ -56,7 +56,16 @@ Duyệt kết quả `execute-plan` cho 1 PLAN (code diff + SUMMARY) trước khi
 Khi pass Bước 1 + Bước 2 + Bước 3:
 
 1. Nếu Mode `fix` từng chạy, xác nhận SUMMARY (Deviations/Issues) đã phản ánh đúng thay đổi thực tế.
-2. Chạy `@gs-dev/workflows/update-state.md` (event `plan_done`).
+2. Lan truyền sang PLAN chưa execute:
+   1. Lấy danh sách thay đổi lệch PLAN này: mục Deviations của SUMMARY + file/symbol/chữ ký hàm/endpoint/schema/route đã đổi khác so với PLAN (kể cả thay đổi do Mode `fix`).
+   2. Không có sai khác nào → ghi "Ảnh hưởng PLAN khác: không có (không lệch PLAN)" vào SUMMARY, sang bước 3.
+   3. Có → quét các PLAN cùng phase có Trạng thái plan `todo`/`reviewed` (ưu tiên PLAN có `depends_on` trỏ tới PLAN này): tìm tham chiếu tới từng mục đã lệch trong `<context>`, `<read_first>`, `<action>`, `<impact>`, `files_modified`, `must_haves`.
+   4. Không PLAN nào bị ảnh hưởng → ghi "Ảnh hưởng PLAN khác: không có" vào SUMMARY, sang bước 3.
+   5. Có PLAN bị ảnh hưởng → trình user: mỗi PLAN + điểm lệch (PLAN ghi gì / thực tế là gì). Không tự sửa PLAN khác khi user chưa đồng ý.
+   6. User đồng ý → với từng PLAN đó: gọi `@gs-dev/workflows/plan-phase.md` Mode `plan_fix` (input = danh sách điểm lệch), rồi chạy lại `@gs-dev/workflows/review-plan.md` Bước 1 cho PLAN đó và cho user duyệt đúng các task vừa sửa. PLAN đó chưa pass lại review → không được execute.
+   7. User không đồng ý / để sau → ghi danh sách PLAN + điểm lệch vào SUMMARY mục "Ảnh hưởng PLAN khác" và vào blocker của `{phase}-STATE.md` (qua bước 3), để `execute-plan` của PLAN đó thấy trước khi chạy.
+   8. Không sửa lại PLAN hiện tại (đã execute) — SUMMARY Deviations là bản ghi thực tế của nó.
+3. Chạy `@gs-dev/workflows/update-state.md` (event `plan_done`).
 
 ## Xong khi
 
@@ -64,6 +73,7 @@ Khi pass Bước 1 + Bước 2 + Bước 3:
 - [ ] Kiểm chứng UI (Bước 2 — script hoặc MCP) pass hoặc skip có lý do
 - [ ] User đã approve (Bước 3)
 - [ ] SUMMARY phản ánh đúng thực tế sau fix (nếu có)
+- [ ] Đã quét PLAN chưa execute của phase; PLAN bị ảnh hưởng đã `plan_fix` + review lại, hoặc đã ghi vào SUMMARY + blocker
 - [ ] STATE đã cập nhật (`plan_done`)
 
 ## Tiếp theo

@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: store_dss_db
+    environment:
+      POSTGRES_DB: store_dss
+      POSTGRES_USER: dss
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong file .env}
+    ports:
+      # Cổng máy chủ lấy từ POSTGRES_PORT trong .env; không đặt thì dùng 5432 (mặc định của PostgreSQL).
+      # Máy đã có PostgreSQL ở 5432 thì đặt POSTGRES_PORT=5433 (cổng trong container vẫn là 5432).
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Thứ tự chạy khi khởi tạo lần đầu: tên file theo thứ tự chữ cái
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed_criteria.sql:/docker-entrypoint-initdb.d/02-seed_criteria.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dss -d store_dss"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

@@ -13,3 +13,14 @@ gs-dev/diagrams/*.visual-check.*
 
 # IDE (cá nhân, không commit)
 .idea/
+
+# Mật khẩu CSDL demo (chỉ commit .env.example)
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Rác công cụ (log, ảnh tạm của trình duyệt tự động; dump của Git Bash)
+.playwright-mcp/
+*.stackdump

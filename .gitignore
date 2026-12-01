@@ -1,5 +1,5 @@
-# Personal overrides — không commit, mỗi người tự có bản riêng
-.claude/settings.local.json
+# Cấu hình Claude Code (lệnh /gs:*, cài đặt cá nhân) — chỉ giữ trên máy, không commit
+.claude/
 
 # Model "fork + upstream" (xem README.md mục "Dùng cho team nhiều project"):
 # repo code con clone riêng dưới workspace này (có .git riêng) — điền đúng tên

@@ -31,11 +31,14 @@ pip install -r requirements.txt      # cài thư viện Python
    ```bash
    python -m src.synthetic_data load                       # sinh lại 16 mặt bằng giả lập
    ```
-   hoặc nạp từ bản dump `db/seed_demo.sql`:
-   ```bash
-   docker compose exec -T db psql -U dss -d store_dss < db/seed_demo.sql
-   ```
-   (PowerShell không có toán tử `<`: dùng cách thứ nhất, hoặc chạy lệnh `psql` trong Git Bash.)
+   hoặc nạp từ file SQL `db/seed_demo.sql` (toàn lệnh `INSERT`: 5 khu vực, 16 mặt bằng, 61 đối thủ, 72 tiện ích và 1 bộ ưu tiên mẫu có trọng số AHP). Chạy **một lần** trên CSDL mới dựng:
+   - **DBeaver**: mở file trong SQL Editor, bấm *Execute SQL Script* (Alt+X).
+   - **Dòng lệnh** (chạy được cả PowerShell, CMD, Git Bash):
+     ```bash
+     docker compose cp db/seed_demo.sql db:/tmp/seed_demo.sql
+     docker compose exec db psql -U dss -d store_dss -v ON_ERROR_STOP=1 -f /tmp/seed_demo.sql
+     ```
+   Chạy lần hai sẽ báo lỗi trùng khóa và không đổi gì. Đừng dùng cả hai cách nạp cùng lúc.
 4. **Chạy ứng dụng**:
    ```bash
    streamlit run app.py

@@ -1,391 +1,321 @@
--- Dữ liệu giả lập (tiền tố SYNTHETIC:) của 6 bảng mặt bằng, dump bằng pg_dump --data-only.
--- Nạp vào CSDL đã có schema (db/schema.sql): xem README-DEMO.md. Không chứa mật khẩu.
+-- Dữ liệu mẫu cho demo "chọn mặt bằng cửa hàng tiện lợi" (AHP + TOPSIS). Toàn bộ là DỮ LIỆU GIẢ LẬP (tiền tố SYNTHETIC:).
+-- Gồm: 5 khu vực, 16 mặt bằng, 61 đối thủ, 72 tiện ích
+-- (kèm bảng nối) và 1 bộ ưu tiên mẫu có trọng số AHP. Không chứa mật khẩu.
 --
--- PostgreSQL database dump
---
+-- CÁCH DÙNG (chạy MỘT lần, trên CSDL vừa dựng bằng `docker compose up -d`, đã có bảng và 8 tiêu chí):
+--   DBeaver: mở file này trong SQL Editor, bấm "Execute SQL Script" (Alt+X).
+--   Dòng lệnh: docker compose cp db/seed_demo.sql db:/tmp/seed_demo.sql
+--              docker compose exec db psql -U dss -d store_dss -v ON_ERROR_STOP=1 -f /tmp/seed_demo.sql
+-- Chạy lần hai sẽ báo lỗi trùng khóa và không đổi gì (file chạy trong một giao dịch).
+-- Đừng chạy cùng lúc với `python -m src.synthetic_data load` (hai cách nạp dữ liệu mẫu, chọn một).
 
-\restrict heyzdHNSMeY3vpiW8hJPpS8589cyYnxUSBsslw4VU2XYYiBHaVuQA4eQWPz22wb
+BEGIN;
 
--- Dumped from database version 16.16
--- Dumped by pg_dump version 16.16
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5072, 'SYNTHETIC: đối thủ 01-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5073, 'SYNTHETIC: đối thủ 01-2', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5074, 'SYNTHETIC: đối thủ 01-3', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5075, 'SYNTHETIC: đối thủ 01-4', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5076, 'SYNTHETIC: đối thủ 01-5', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5077, 'SYNTHETIC: đối thủ 01-6', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5078, 'SYNTHETIC: đối thủ 02-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5079, 'SYNTHETIC: đối thủ 02-2', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5080, 'SYNTHETIC: đối thủ 03-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5081, 'SYNTHETIC: đối thủ 03-2', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5082, 'SYNTHETIC: đối thủ 03-3', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5083, 'SYNTHETIC: đối thủ 03-4', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5084, 'SYNTHETIC: đối thủ 03-5', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5085, 'SYNTHETIC: đối thủ 04-1', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5086, 'SYNTHETIC: đối thủ 04-2', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5087, 'SYNTHETIC: đối thủ 04-3', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5088, 'SYNTHETIC: đối thủ 05-1', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5089, 'SYNTHETIC: đối thủ 05-2', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5090, 'SYNTHETIC: đối thủ 06-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5091, 'SYNTHETIC: đối thủ 06-2', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5092, 'SYNTHETIC: đối thủ 06-3', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5093, 'SYNTHETIC: đối thủ 06-4', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5094, 'SYNTHETIC: đối thủ 07-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5095, 'SYNTHETIC: đối thủ 07-2', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5096, 'SYNTHETIC: đối thủ 08-1', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5097, 'SYNTHETIC: đối thủ 08-2', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5098, 'SYNTHETIC: đối thủ 08-3', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5099, 'SYNTHETIC: đối thủ 08-4', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5100, 'SYNTHETIC: đối thủ 08-5', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5101, 'SYNTHETIC: đối thủ 09-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5102, 'SYNTHETIC: đối thủ 09-2', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5103, 'SYNTHETIC: đối thủ 09-3', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5104, 'SYNTHETIC: đối thủ 09-4', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5105, 'SYNTHETIC: đối thủ 10-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5106, 'SYNTHETIC: đối thủ 10-2', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5107, 'SYNTHETIC: đối thủ 10-3', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5108, 'SYNTHETIC: đối thủ 10-4', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5109, 'SYNTHETIC: đối thủ 10-5', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5110, 'SYNTHETIC: đối thủ 10-6', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5111, 'SYNTHETIC: đối thủ 11-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5112, 'SYNTHETIC: đối thủ 11-2', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5113, 'SYNTHETIC: đối thủ 11-3', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5114, 'SYNTHETIC: đối thủ 11-4', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5115, 'SYNTHETIC: đối thủ 11-5', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5116, 'SYNTHETIC: đối thủ 12-1', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5117, 'SYNTHETIC: đối thủ 12-2', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5118, 'SYNTHETIC: đối thủ 12-3', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5119, 'SYNTHETIC: đối thủ 12-4', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5120, 'SYNTHETIC: đối thủ 12-5', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5121, 'SYNTHETIC: đối thủ 13-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5122, 'SYNTHETIC: đối thủ 13-2', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5123, 'SYNTHETIC: đối thủ 13-3', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5124, 'SYNTHETIC: đối thủ 13-4', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5125, 'SYNTHETIC: đối thủ 13-5', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5126, 'SYNTHETIC: đối thủ 14-1', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5127, 'SYNTHETIC: đối thủ 15-1', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5128, 'SYNTHETIC: đối thủ 15-2', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5129, 'SYNTHETIC: đối thủ 15-3', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5130, 'SYNTHETIC: đối thủ 15-4', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5131, 'SYNTHETIC: đối thủ 16-1', 'Siêu thị mini', NULL, NULL);
+INSERT INTO public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (5132, 'SYNTHETIC: đối thủ 16-2', 'Cửa hàng tiện lợi', NULL, NULL);
+INSERT INTO public.khu_vuc (ma_kv, ten_phuong, quan_huyen, dan_so, dien_tich_km2) OVERRIDING SYSTEM VALUE VALUES (537, 'SYNTHETIC: Phường 1', 'SYNTHETIC: Quận', 12120, 1.0100);
+INSERT INTO public.khu_vuc (ma_kv, ten_phuong, quan_huyen, dan_so, dien_tich_km2) OVERRIDING SYSTEM VALUE VALUES (538, 'SYNTHETIC: Phường 2', 'SYNTHETIC: Quận', 34540, 1.5700);
+INSERT INTO public.khu_vuc (ma_kv, ten_phuong, quan_huyen, dan_so, dien_tich_km2) OVERRIDING SYSTEM VALUE VALUES (539, 'SYNTHETIC: Phường 3', 'SYNTHETIC: Quận', 40800, 1.3600);
+INSERT INTO public.khu_vuc (ma_kv, ten_phuong, quan_huyen, dan_so, dien_tich_km2) OVERRIDING SYSTEM VALUE VALUES (540, 'SYNTHETIC: Phường 4', 'SYNTHETIC: Quận', 49600, 1.2400);
+INSERT INTO public.khu_vuc (ma_kv, ten_phuong, quan_huyen, dan_so, dien_tich_km2) OVERRIDING SYSTEM VALUE VALUES (541, 'SYNTHETIC: Phường 5', 'SYNTHETIC: Quận', 63960, 1.2300);
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1532, 537, 'SYNTHETIC: Mặt bằng giả lập 01', 'SYNTHETIC: địa chỉ giả lập 01', NULL, NULL, 49.10, 184.00, 15.00, 226, 'BAN_GIAO_NGAY', 2.7, false, 'SYNTHETIC: seed=2026 mat_bang=01 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1533, 538, 'SYNTHETIC: Mặt bằng giả lập 02', 'SYNTHETIC: địa chỉ giả lập 02', NULL, NULL, 30.50, 183.00, 25.00, 63, 'SUA_CHUA_LON', 5.7, true, 'SYNTHETIC: seed=2026 mat_bang=02 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1534, 539, 'SYNTHETIC: Mặt bằng giả lập 03', 'SYNTHETIC: địa chỉ giả lập 03', NULL, NULL, 26.60, 154.00, 15.00, 355, 'SUA_CHUA_LON', 3.6, false, 'SYNTHETIC: seed=2026 mat_bang=03 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1535, 540, 'SYNTHETIC: Mặt bằng giả lập 04', 'SYNTHETIC: địa chỉ giả lập 04', NULL, NULL, 25.60, 144.00, 25.00, 180, 'SON_SUA_CO_BAN', 0.7, true, 'SYNTHETIC: seed=2026 mat_bang=04 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1536, 541, 'SYNTHETIC: Mặt bằng giả lập 05', 'SYNTHETIC: địa chỉ giả lập 05', NULL, NULL, 25.90, 147.00, 15.00, 628, 'SON_SUA_CO_BAN', 1.3, true, 'SYNTHETIC: seed=2026 mat_bang=05 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1537, 537, 'SYNTHETIC: Mặt bằng giả lập 06', 'SYNTHETIC: địa chỉ giả lập 06', NULL, NULL, 58.20, 35.00, 3.00, 599, 'XUONG_CAP_NANG', 4.0, true, 'SYNTHETIC: seed=2026 mat_bang=06 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1538, 538, 'SYNTHETIC: Mặt bằng giả lập 07', 'SYNTHETIC: địa chỉ giả lập 07', NULL, NULL, 23.00, 91.00, 25.00, 787, 'SAN_DUNG', 2.0, false, 'SYNTHETIC: seed=2026 mat_bang=07 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1539, 539, 'SYNTHETIC: Mặt bằng giả lập 08', 'SYNTHETIC: địa chỉ giả lập 08', NULL, NULL, 30.20, 114.00, 8.00, 172, 'SAN_DUNG', 4.5, true, 'SYNTHETIC: seed=2026 mat_bang=08 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1540, 540, 'SYNTHETIC: Mặt bằng giả lập 09', 'SYNTHETIC: địa chỉ giả lập 09', NULL, NULL, 58.80, 125.00, 3.00, 119, 'BAN_GIAO_NGAY', 4.3, true, 'SYNTHETIC: seed=2026 mat_bang=09 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1541, 541, 'SYNTHETIC: Mặt bằng giả lập 10', 'SYNTHETIC: địa chỉ giả lập 10', NULL, NULL, 16.90, 50.00, 15.00, 715, 'XUONG_CAP_NANG', 7.1, false, 'SYNTHETIC: seed=2026 mat_bang=10 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1542, 537, 'SYNTHETIC: Mặt bằng giả lập 11', 'SYNTHETIC: địa chỉ giả lập 11', NULL, NULL, 28.80, 119.00, 25.00, 575, 'XUONG_CAP_NANG', 1.1, false, 'SYNTHETIC: seed=2026 mat_bang=11 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1543, 538, 'SYNTHETIC: Mặt bằng giả lập 12', 'SYNTHETIC: địa chỉ giả lập 12', NULL, NULL, 32.30, 79.00, 15.00, 354, 'SON_SUA_CO_BAN', 5.4, true, 'SYNTHETIC: seed=2026 mat_bang=12 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1544, 539, 'SYNTHETIC: Mặt bằng giả lập 13', 'SYNTHETIC: địa chỉ giả lập 13', NULL, NULL, 16.00, 159.00, 25.00, 99, 'SUA_CHUA_LON', 5.0, true, 'SYNTHETIC: seed=2026 mat_bang=13 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1545, 540, 'SYNTHETIC: Mặt bằng giả lập 14', 'SYNTHETIC: địa chỉ giả lập 14', NULL, NULL, 9.30, 159.00, 15.00, 927, 'SON_SUA_CO_BAN', 1.1, false, 'SYNTHETIC: seed=2026 mat_bang=14 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1546, 541, 'SYNTHETIC: Mặt bằng giả lập 15', 'SYNTHETIC: địa chỉ giả lập 15', NULL, NULL, 56.50, 51.00, 0.00, 356, 'XUONG_CAP_NANG', 6.4, true, 'SYNTHETIC: seed=2026 mat_bang=15 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) OVERRIDING SYSTEM VALUE VALUES (1547, 537, 'SYNTHETIC: Mặt bằng giả lập 16', 'SYNTHETIC: địa chỉ giả lập 16', NULL, NULL, 13.00, 173.00, 8.00, 595, 'BAN_GIAO_NGAY', 4.4, true, 'SYNTHETIC: seed=2026 mat_bang=16 (không phải dữ liệu thật)', '2026-11-26');
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1532, 5072, 279.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1532, 5073, 492.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1532, 5074, 411.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1532, 5075, 51.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1532, 5076, 425.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1532, 5077, 208.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1533, 5078, 539.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1533, 5079, 202.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1534, 5080, 296.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1534, 5081, 618.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1534, 5082, 459.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1534, 5083, 51.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1534, 5084, 560.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1535, 5085, 798.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1535, 5086, 314.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1535, 5087, 310.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1536, 5088, 356.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1536, 5089, 270.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1537, 5090, 184.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1537, 5091, 738.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1537, 5092, 657.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1537, 5093, 658.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1538, 5094, 222.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1538, 5095, 796.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1539, 5096, 784.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1539, 5097, 530.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1539, 5098, 357.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1539, 5099, 294.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1539, 5100, 355.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1540, 5101, 507.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1540, 5102, 80.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1540, 5103, 900.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1540, 5104, 674.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1541, 5105, 682.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1541, 5106, 137.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1541, 5107, 149.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1541, 5108, 649.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1541, 5109, 679.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1541, 5110, 48.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1542, 5111, 808.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1542, 5112, 742.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1542, 5113, 798.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1542, 5114, 383.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1542, 5115, 652.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1543, 5116, 222.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1543, 5117, 362.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1543, 5118, 758.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1543, 5119, 458.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1543, 5120, 164.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1544, 5121, 258.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1544, 5122, 380.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1544, 5123, 87.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1544, 5124, 610.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1544, 5125, 659.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1545, 5126, 567.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1546, 5127, 290.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1546, 5128, 207.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1546, 5129, 229.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1546, 5130, 564.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1547, 5131, 44.0);
+INSERT INTO public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) VALUES (1547, 5132, 387.0);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6067, 'SYNTHETIC: tiện ích 01-1', 'TRUONG_HOC', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6068, 'SYNTHETIC: tiện ích 01-2', 'KHU_DAN_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6069, 'SYNTHETIC: tiện ích 01-3', 'VAN_PHONG', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6070, 'SYNTHETIC: tiện ích 02-1', 'CHUNG_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6071, 'SYNTHETIC: tiện ích 02-2', 'KHU_DAN_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6072, 'SYNTHETIC: tiện ích 02-3', 'CHUNG_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6073, 'SYNTHETIC: tiện ích 02-4', 'KHU_DAN_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6074, 'SYNTHETIC: tiện ích 02-5', 'TRUONG_HOC', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6075, 'SYNTHETIC: tiện ích 02-6', 'TRUONG_HOC', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6076, 'SYNTHETIC: tiện ích 03-1', 'CHUNG_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6077, 'SYNTHETIC: tiện ích 03-2', 'KHU_DAN_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6078, 'SYNTHETIC: tiện ích 03-3', 'KHU_DAN_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6079, 'SYNTHETIC: tiện ích 03-4', 'TRUONG_HOC', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6080, 'SYNTHETIC: tiện ích 03-5', 'CHUNG_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6081, 'SYNTHETIC: tiện ích 03-6', 'TRUONG_HOC', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6082, 'SYNTHETIC: tiện ích 03-7', 'VAN_PHONG', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6083, 'SYNTHETIC: tiện ích 03-8', 'KHU_DAN_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6084, 'SYNTHETIC: tiện ích 04-1', 'CHUNG_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6085, 'SYNTHETIC: tiện ích 04-2', 'VAN_PHONG', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6086, 'SYNTHETIC: tiện ích 04-3', 'CHUNG_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6087, 'SYNTHETIC: tiện ích 04-4', 'VAN_PHONG', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6088, 'SYNTHETIC: tiện ích 05-1', 'CHUNG_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6089, 'SYNTHETIC: tiện ích 05-2', 'KHU_DAN_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6090, 'SYNTHETIC: tiện ích 05-3', 'CHUNG_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6091, 'SYNTHETIC: tiện ích 05-4', 'VAN_PHONG', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6092, 'SYNTHETIC: tiện ích 05-5', 'CHUNG_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6093, 'SYNTHETIC: tiện ích 06-1', 'CHUNG_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6094, 'SYNTHETIC: tiện ích 06-2', 'VAN_PHONG', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6095, 'SYNTHETIC: tiện ích 06-3', 'CHUNG_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6096, 'SYNTHETIC: tiện ích 06-4', 'VAN_PHONG', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6097, 'SYNTHETIC: tiện ích 06-5', 'TRUONG_HOC', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6098, 'SYNTHETIC: tiện ích 07-1', 'KHU_DAN_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6099, 'SYNTHETIC: tiện ích 07-2', 'CHUNG_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6100, 'SYNTHETIC: tiện ích 07-3', 'TRUONG_HOC', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6101, 'SYNTHETIC: tiện ích 08-1', 'VAN_PHONG', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6102, 'SYNTHETIC: tiện ích 08-2', 'TRUONG_HOC', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6103, 'SYNTHETIC: tiện ích 08-3', 'CHUNG_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6104, 'SYNTHETIC: tiện ích 08-4', 'KHU_DAN_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6105, 'SYNTHETIC: tiện ích 08-5', 'CHUNG_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6106, 'SYNTHETIC: tiện ích 08-6', 'VAN_PHONG', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6107, 'SYNTHETIC: tiện ích 09-1', 'VAN_PHONG', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6108, 'SYNTHETIC: tiện ích 09-2', 'KHU_DAN_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6109, 'SYNTHETIC: tiện ích 10-1', 'TRUONG_HOC', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6110, 'SYNTHETIC: tiện ích 10-2', 'TRUONG_HOC', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6111, 'SYNTHETIC: tiện ích 10-3', 'CHUNG_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6112, 'SYNTHETIC: tiện ích 10-4', 'VAN_PHONG', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6113, 'SYNTHETIC: tiện ích 11-1', 'VAN_PHONG', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6114, 'SYNTHETIC: tiện ích 11-2', 'VAN_PHONG', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6115, 'SYNTHETIC: tiện ích 11-3', 'VAN_PHONG', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6116, 'SYNTHETIC: tiện ích 11-4', 'CHUNG_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6117, 'SYNTHETIC: tiện ích 11-5', 'KHU_DAN_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6118, 'SYNTHETIC: tiện ích 11-6', 'VAN_PHONG', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6119, 'SYNTHETIC: tiện ích 11-7', 'TRUONG_HOC', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6120, 'SYNTHETIC: tiện ích 12-1', 'KHU_DAN_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6121, 'SYNTHETIC: tiện ích 12-2', 'VAN_PHONG', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6122, 'SYNTHETIC: tiện ích 12-3', 'CHUNG_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6123, 'SYNTHETIC: tiện ích 12-4', 'TRUONG_HOC', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6124, 'SYNTHETIC: tiện ích 13-1', 'TRUONG_HOC', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6125, 'SYNTHETIC: tiện ích 13-2', 'KHU_DAN_CU', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6126, 'SYNTHETIC: tiện ích 14-1', 'TRUONG_HOC', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6127, 'SYNTHETIC: tiện ích 14-2', 'CHUNG_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6128, 'SYNTHETIC: tiện ích 14-3', 'KHU_DAN_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6129, 'SYNTHETIC: tiện ích 15-1', 'TRUONG_HOC', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6130, 'SYNTHETIC: tiện ích 15-2', 'TRUONG_HOC', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6131, 'SYNTHETIC: tiện ích 15-3', 'KHU_DAN_CU', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6132, 'SYNTHETIC: tiện ích 16-1', 'TRUONG_HOC', 'vừa', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6133, 'SYNTHETIC: tiện ích 16-2', 'KHU_DAN_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6134, 'SYNTHETIC: tiện ích 16-3', 'TRUONG_HOC', 'lớn', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6135, 'SYNTHETIC: tiện ích 16-4', 'TRUONG_HOC', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6136, 'SYNTHETIC: tiện ích 16-5', 'KHU_DAN_CU', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6137, 'SYNTHETIC: tiện ích 16-6', 'TRUONG_HOC', 'nhỏ', NULL, NULL);
+INSERT INTO public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) OVERRIDING SYSTEM VALUE VALUES (6138, 'SYNTHETIC: tiện ích 16-7', 'CHUNG_CU', 'vừa', NULL, NULL);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1532, 6067, 726.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1532, 6068, 337.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1532, 6069, 525.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1533, 6070, 536.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1533, 6071, 42.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1533, 6072, 487.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1533, 6073, 470.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1533, 6074, 818.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1533, 6075, 91.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1534, 6076, 510.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1534, 6077, 241.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1534, 6078, 740.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1534, 6079, 569.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1534, 6080, 699.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1534, 6081, 562.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1534, 6082, 580.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1534, 6083, 604.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1535, 6084, 641.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1535, 6085, 805.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1535, 6086, 599.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1535, 6087, 764.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1536, 6088, 404.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1536, 6089, 692.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1536, 6090, 417.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1536, 6091, 712.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1536, 6092, 77.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1537, 6093, 317.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1537, 6094, 513.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1537, 6095, 536.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1537, 6096, 469.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1537, 6097, 193.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1538, 6098, 282.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1538, 6099, 830.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1538, 6100, 193.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1539, 6101, 106.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1539, 6102, 242.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1539, 6103, 180.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1539, 6104, 828.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1539, 6105, 676.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1539, 6106, 843.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1540, 6107, 325.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1540, 6108, 690.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1541, 6109, 83.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1541, 6110, 764.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1541, 6111, 801.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1541, 6112, 206.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1542, 6113, 677.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1542, 6114, 495.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1542, 6115, 178.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1542, 6116, 169.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1542, 6117, 106.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1542, 6118, 61.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1542, 6119, 292.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1543, 6120, 447.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1543, 6121, 413.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1543, 6122, 254.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1543, 6123, 555.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1544, 6124, 820.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1544, 6125, 379.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1545, 6126, 841.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1545, 6127, 558.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1545, 6128, 112.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1546, 6129, 325.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1546, 6130, 810.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1546, 6131, 231.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1547, 6132, 238.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1547, 6133, 193.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1547, 6134, 105.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1547, 6135, 51.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1547, 6136, 761.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1547, 6137, 554.0);
+INSERT INTO public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) VALUES (1547, 6138, 691.0);
+SELECT pg_catalog.setval('public.doi_thu_ma_dt_seq', 5132, true);
+SELECT pg_catalog.setval('public.khu_vuc_ma_kv_seq', 541, true);
+SELECT pg_catalog.setval('public.mat_bang_ma_mb_seq', 1547, true);
+SELECT pg_catalog.setval('public.tien_ich_ma_ti_seq', 6138, true);
 
-SET statement_timeout = 0;
-SET lock_timeout = 0;
-SET idle_in_transaction_session_timeout = 0;
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
-SET check_function_bodies = false;
-SET xmloption = content;
-SET client_min_messages = warning;
-SET row_security = off;
+-- Bộ ưu tiên mẫu: P* = 25 triệu/tháng, A* = 120 m², ma trận AHP mặc định (mô phỏng nội bộ), CR = 0.0123.
+WITH u AS (
+    INSERT INTO public.nguoi_dung (ho_ten) VALUES ('SYNTHETIC: người dùng mẫu') RETURNING ma_nd
+), b AS (
+    INSERT INTO public.bo_uu_tien (ma_nd, ten_kich_ban, gia_mong_muon, dien_tich_mong_muon, ty_so_cr)
+    SELECT ma_nd, 'SYNTHETIC: bộ ưu tiên mẫu (P*=25, A*=120)', 25, 120, 0.012289 FROM u RETURNING ma_bo
+), w AS (
+    INSERT INTO public.trong_so (ma_bo, ma_tc, trong_so_w)
+    SELECT b.ma_bo, t.ma_tc, v.w FROM b CROSS JOIN (VALUES ('C1', 0.16985498), ('C2', 0.11950915), ('C3', 0.14042392), ('C4', 0.16985498), ('C5', 0.14042392), ('C6', 0.07021196), ('C7', 0.07021196), ('C8', 0.11950915)) AS v(ky, w)
+    JOIN public.tieu_chi t ON t.ma_ky_hieu = v.ky RETURNING 1
+)
+INSERT INTO public.so_sanh_cap (ma_bo, ma_tc_i, ma_tc_j, gia_tri_saaty)
+SELECT b.ma_bo, ti.ma_tc, tj.ma_tc, v.a FROM b CROSS JOIN (VALUES ('C1', 'C2', 2.000000), ('C1', 'C3', 1.000000), ('C1', 'C4', 1.000000), ('C1', 'C5', 1.000000), ('C1', 'C6', 2.000000), ('C1', 'C7', 2.000000), ('C1', 'C8', 2.000000), ('C2', 'C3', 1.000000), ('C2', 'C4', 0.500000), ('C2', 'C5', 1.000000), ('C2', 'C6', 2.000000), ('C2', 'C7', 2.000000), ('C2', 'C8', 1.000000), ('C3', 'C4', 1.000000), ('C3', 'C5', 1.000000), ('C3', 'C6', 2.000000), ('C3', 'C7', 2.000000), ('C3', 'C8', 1.000000), ('C4', 'C5', 1.000000), ('C4', 'C6', 2.000000), ('C4', 'C7', 2.000000), ('C4', 'C8', 2.000000), ('C5', 'C6', 2.000000), ('C5', 'C7', 2.000000), ('C5', 'C8', 1.000000), ('C6', 'C7', 1.000000), ('C6', 'C8', 0.500000), ('C7', 'C8', 0.500000)) AS v(i, j, a)
+JOIN public.tieu_chi ti ON ti.ma_ky_hieu = v.i JOIN public.tieu_chi tj ON tj.ma_ky_hieu = v.j;
 
---
--- Data for Name: doi_thu; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.doi_thu (ma_dt, ten_chuoi, loai_hinh, vi_do, kinh_do) FROM stdin;
-4426	SYNTHETIC: đối thủ 01-1	Siêu thị mini	\N	\N
-4427	SYNTHETIC: đối thủ 01-2	Cửa hàng tiện lợi	\N	\N
-4428	SYNTHETIC: đối thủ 01-3	Cửa hàng tiện lợi	\N	\N
-4429	SYNTHETIC: đối thủ 01-4	Cửa hàng tiện lợi	\N	\N
-4430	SYNTHETIC: đối thủ 01-5	Siêu thị mini	\N	\N
-4431	SYNTHETIC: đối thủ 01-6	Siêu thị mini	\N	\N
-4432	SYNTHETIC: đối thủ 02-1	Siêu thị mini	\N	\N
-4433	SYNTHETIC: đối thủ 02-2	Cửa hàng tiện lợi	\N	\N
-4434	SYNTHETIC: đối thủ 03-1	Siêu thị mini	\N	\N
-4435	SYNTHETIC: đối thủ 03-2	Siêu thị mini	\N	\N
-4436	SYNTHETIC: đối thủ 03-3	Cửa hàng tiện lợi	\N	\N
-4437	SYNTHETIC: đối thủ 03-4	Cửa hàng tiện lợi	\N	\N
-4438	SYNTHETIC: đối thủ 03-5	Cửa hàng tiện lợi	\N	\N
-4439	SYNTHETIC: đối thủ 04-1	Cửa hàng tiện lợi	\N	\N
-4440	SYNTHETIC: đối thủ 04-2	Siêu thị mini	\N	\N
-4441	SYNTHETIC: đối thủ 04-3	Cửa hàng tiện lợi	\N	\N
-4442	SYNTHETIC: đối thủ 05-1	Cửa hàng tiện lợi	\N	\N
-4443	SYNTHETIC: đối thủ 05-2	Siêu thị mini	\N	\N
-4444	SYNTHETIC: đối thủ 06-1	Siêu thị mini	\N	\N
-4445	SYNTHETIC: đối thủ 06-2	Siêu thị mini	\N	\N
-4446	SYNTHETIC: đối thủ 06-3	Siêu thị mini	\N	\N
-4447	SYNTHETIC: đối thủ 06-4	Cửa hàng tiện lợi	\N	\N
-4448	SYNTHETIC: đối thủ 07-1	Siêu thị mini	\N	\N
-4449	SYNTHETIC: đối thủ 07-2	Siêu thị mini	\N	\N
-4450	SYNTHETIC: đối thủ 08-1	Cửa hàng tiện lợi	\N	\N
-4451	SYNTHETIC: đối thủ 08-2	Cửa hàng tiện lợi	\N	\N
-4452	SYNTHETIC: đối thủ 08-3	Siêu thị mini	\N	\N
-4453	SYNTHETIC: đối thủ 08-4	Cửa hàng tiện lợi	\N	\N
-4454	SYNTHETIC: đối thủ 08-5	Siêu thị mini	\N	\N
-4455	SYNTHETIC: đối thủ 09-1	Siêu thị mini	\N	\N
-4456	SYNTHETIC: đối thủ 09-2	Siêu thị mini	\N	\N
-4457	SYNTHETIC: đối thủ 09-3	Cửa hàng tiện lợi	\N	\N
-4458	SYNTHETIC: đối thủ 09-4	Siêu thị mini	\N	\N
-4459	SYNTHETIC: đối thủ 10-1	Siêu thị mini	\N	\N
-4460	SYNTHETIC: đối thủ 10-2	Siêu thị mini	\N	\N
-4461	SYNTHETIC: đối thủ 10-3	Cửa hàng tiện lợi	\N	\N
-4462	SYNTHETIC: đối thủ 10-4	Cửa hàng tiện lợi	\N	\N
-4463	SYNTHETIC: đối thủ 10-5	Siêu thị mini	\N	\N
-4464	SYNTHETIC: đối thủ 10-6	Cửa hàng tiện lợi	\N	\N
-4465	SYNTHETIC: đối thủ 11-1	Siêu thị mini	\N	\N
-4466	SYNTHETIC: đối thủ 11-2	Cửa hàng tiện lợi	\N	\N
-4467	SYNTHETIC: đối thủ 11-3	Cửa hàng tiện lợi	\N	\N
-4468	SYNTHETIC: đối thủ 11-4	Cửa hàng tiện lợi	\N	\N
-4469	SYNTHETIC: đối thủ 11-5	Siêu thị mini	\N	\N
-4470	SYNTHETIC: đối thủ 12-1	Cửa hàng tiện lợi	\N	\N
-4471	SYNTHETIC: đối thủ 12-2	Siêu thị mini	\N	\N
-4472	SYNTHETIC: đối thủ 12-3	Cửa hàng tiện lợi	\N	\N
-4473	SYNTHETIC: đối thủ 12-4	Cửa hàng tiện lợi	\N	\N
-4474	SYNTHETIC: đối thủ 12-5	Cửa hàng tiện lợi	\N	\N
-4475	SYNTHETIC: đối thủ 13-1	Siêu thị mini	\N	\N
-4476	SYNTHETIC: đối thủ 13-2	Cửa hàng tiện lợi	\N	\N
-4477	SYNTHETIC: đối thủ 13-3	Siêu thị mini	\N	\N
-4478	SYNTHETIC: đối thủ 13-4	Cửa hàng tiện lợi	\N	\N
-4479	SYNTHETIC: đối thủ 13-5	Cửa hàng tiện lợi	\N	\N
-4480	SYNTHETIC: đối thủ 14-1	Cửa hàng tiện lợi	\N	\N
-4481	SYNTHETIC: đối thủ 15-1	Cửa hàng tiện lợi	\N	\N
-4482	SYNTHETIC: đối thủ 15-2	Cửa hàng tiện lợi	\N	\N
-4483	SYNTHETIC: đối thủ 15-3	Cửa hàng tiện lợi	\N	\N
-4484	SYNTHETIC: đối thủ 15-4	Siêu thị mini	\N	\N
-4485	SYNTHETIC: đối thủ 16-1	Siêu thị mini	\N	\N
-4486	SYNTHETIC: đối thủ 16-2	Cửa hàng tiện lợi	\N	\N
-\.
-
-
---
--- Data for Name: khu_vuc; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.khu_vuc (ma_kv, ten_phuong, quan_huyen, dan_so, dien_tich_km2) FROM stdin;
-467	SYNTHETIC: Phường 1	SYNTHETIC: Quận	12120	1.0100
-468	SYNTHETIC: Phường 2	SYNTHETIC: Quận	34540	1.5700
-469	SYNTHETIC: Phường 3	SYNTHETIC: Quận	40800	1.3600
-470	SYNTHETIC: Phường 4	SYNTHETIC: Quận	49600	1.2400
-471	SYNTHETIC: Phường 5	SYNTHETIC: Quận	63960	1.2300
-\.
-
-
---
--- Data for Name: mat_bang; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.mat_bang (ma_mb, ma_kv, ten_mat_bang, dia_chi, vi_do, kinh_do, gia_thue_tr, dien_tich_m2, dien_tich_de_xe_m2, luot_qua_lai_gio, tinh_trang_nha, thoi_han_hd_nam, la_chinh_chu, nguon_url, ngay_thu_thap) FROM stdin;
-1334	467	SYNTHETIC: Mặt bằng giả lập 01	SYNTHETIC: địa chỉ giả lập 01	\N	\N	49.10	184.00	15.00	226	BAN_GIAO_NGAY	2.7	f	SYNTHETIC: seed=2026 mat_bang=01 (không phải dữ liệu thật)	2026-11-26
-1335	468	SYNTHETIC: Mặt bằng giả lập 02	SYNTHETIC: địa chỉ giả lập 02	\N	\N	30.50	183.00	25.00	63	SUA_CHUA_LON	5.7	t	SYNTHETIC: seed=2026 mat_bang=02 (không phải dữ liệu thật)	2026-11-26
-1336	469	SYNTHETIC: Mặt bằng giả lập 03	SYNTHETIC: địa chỉ giả lập 03	\N	\N	26.60	154.00	15.00	355	SUA_CHUA_LON	3.6	f	SYNTHETIC: seed=2026 mat_bang=03 (không phải dữ liệu thật)	2026-11-26
-1337	470	SYNTHETIC: Mặt bằng giả lập 04	SYNTHETIC: địa chỉ giả lập 04	\N	\N	25.60	144.00	25.00	180	SON_SUA_CO_BAN	0.7	t	SYNTHETIC: seed=2026 mat_bang=04 (không phải dữ liệu thật)	2026-11-26
-1338	471	SYNTHETIC: Mặt bằng giả lập 05	SYNTHETIC: địa chỉ giả lập 05	\N	\N	25.90	147.00	15.00	628	SON_SUA_CO_BAN	1.3	t	SYNTHETIC: seed=2026 mat_bang=05 (không phải dữ liệu thật)	2026-11-26
-1339	467	SYNTHETIC: Mặt bằng giả lập 06	SYNTHETIC: địa chỉ giả lập 06	\N	\N	58.20	35.00	3.00	599	XUONG_CAP_NANG	4.0	t	SYNTHETIC: seed=2026 mat_bang=06 (không phải dữ liệu thật)	2026-11-26
-1340	468	SYNTHETIC: Mặt bằng giả lập 07	SYNTHETIC: địa chỉ giả lập 07	\N	\N	23.00	91.00	25.00	787	SAN_DUNG	2.0	f	SYNTHETIC: seed=2026 mat_bang=07 (không phải dữ liệu thật)	2026-11-26
-1341	469	SYNTHETIC: Mặt bằng giả lập 08	SYNTHETIC: địa chỉ giả lập 08	\N	\N	30.20	114.00	8.00	172	SAN_DUNG	4.5	t	SYNTHETIC: seed=2026 mat_bang=08 (không phải dữ liệu thật)	2026-11-26
-1342	470	SYNTHETIC: Mặt bằng giả lập 09	SYNTHETIC: địa chỉ giả lập 09	\N	\N	58.80	125.00	3.00	119	BAN_GIAO_NGAY	4.3	t	SYNTHETIC: seed=2026 mat_bang=09 (không phải dữ liệu thật)	2026-11-26
-1343	471	SYNTHETIC: Mặt bằng giả lập 10	SYNTHETIC: địa chỉ giả lập 10	\N	\N	16.90	50.00	15.00	715	XUONG_CAP_NANG	7.1	f	SYNTHETIC: seed=2026 mat_bang=10 (không phải dữ liệu thật)	2026-11-26
-1344	467	SYNTHETIC: Mặt bằng giả lập 11	SYNTHETIC: địa chỉ giả lập 11	\N	\N	28.80	119.00	25.00	575	XUONG_CAP_NANG	1.1	f	SYNTHETIC: seed=2026 mat_bang=11 (không phải dữ liệu thật)	2026-11-26
-1345	468	SYNTHETIC: Mặt bằng giả lập 12	SYNTHETIC: địa chỉ giả lập 12	\N	\N	32.30	79.00	15.00	354	SON_SUA_CO_BAN	5.4	t	SYNTHETIC: seed=2026 mat_bang=12 (không phải dữ liệu thật)	2026-11-26
-1346	469	SYNTHETIC: Mặt bằng giả lập 13	SYNTHETIC: địa chỉ giả lập 13	\N	\N	16.00	159.00	25.00	99	SUA_CHUA_LON	5.0	t	SYNTHETIC: seed=2026 mat_bang=13 (không phải dữ liệu thật)	2026-11-26
-1347	470	SYNTHETIC: Mặt bằng giả lập 14	SYNTHETIC: địa chỉ giả lập 14	\N	\N	9.30	159.00	15.00	927	SON_SUA_CO_BAN	1.1	f	SYNTHETIC: seed=2026 mat_bang=14 (không phải dữ liệu thật)	2026-11-26
-1348	471	SYNTHETIC: Mặt bằng giả lập 15	SYNTHETIC: địa chỉ giả lập 15	\N	\N	56.50	51.00	0.00	356	XUONG_CAP_NANG	6.4	t	SYNTHETIC: seed=2026 mat_bang=15 (không phải dữ liệu thật)	2026-11-26
-1349	467	SYNTHETIC: Mặt bằng giả lập 16	SYNTHETIC: địa chỉ giả lập 16	\N	\N	13.00	173.00	8.00	595	BAN_GIAO_NGAY	4.4	t	SYNTHETIC: seed=2026 mat_bang=16 (không phải dữ liệu thật)	2026-11-26
-\.
-
-
---
--- Data for Name: mat_bang_doi_thu; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.mat_bang_doi_thu (ma_mb, ma_dt, khoang_cach_m) FROM stdin;
-1334	4426	279.0
-1334	4427	492.0
-1334	4428	411.0
-1334	4429	51.0
-1334	4430	425.0
-1334	4431	208.0
-1335	4432	539.0
-1335	4433	202.0
-1336	4434	296.0
-1336	4435	618.0
-1336	4436	459.0
-1336	4437	51.0
-1336	4438	560.0
-1337	4439	798.0
-1337	4440	314.0
-1337	4441	310.0
-1338	4442	356.0
-1338	4443	270.0
-1339	4444	184.0
-1339	4445	738.0
-1339	4446	657.0
-1339	4447	658.0
-1340	4448	222.0
-1340	4449	796.0
-1341	4450	784.0
-1341	4451	530.0
-1341	4452	357.0
-1341	4453	294.0
-1341	4454	355.0
-1342	4455	507.0
-1342	4456	80.0
-1342	4457	900.0
-1342	4458	674.0
-1343	4459	682.0
-1343	4460	137.0
-1343	4461	149.0
-1343	4462	649.0
-1343	4463	679.0
-1343	4464	48.0
-1344	4465	808.0
-1344	4466	742.0
-1344	4467	798.0
-1344	4468	383.0
-1344	4469	652.0
-1345	4470	222.0
-1345	4471	362.0
-1345	4472	758.0
-1345	4473	458.0
-1345	4474	164.0
-1346	4475	258.0
-1346	4476	380.0
-1346	4477	87.0
-1346	4478	610.0
-1346	4479	659.0
-1347	4480	567.0
-1348	4481	290.0
-1348	4482	207.0
-1348	4483	229.0
-1348	4484	564.0
-1349	4485	44.0
-1349	4486	387.0
-\.
-
-
---
--- Data for Name: tien_ich; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.tien_ich (ma_ti, ten_ti, loai_ti, quy_mo, vi_do, kinh_do) FROM stdin;
-5293	SYNTHETIC: tiện ích 01-1	TRUONG_HOC	lớn	\N	\N
-5294	SYNTHETIC: tiện ích 01-2	KHU_DAN_CU	vừa	\N	\N
-5295	SYNTHETIC: tiện ích 01-3	VAN_PHONG	vừa	\N	\N
-5296	SYNTHETIC: tiện ích 02-1	CHUNG_CU	lớn	\N	\N
-5297	SYNTHETIC: tiện ích 02-2	KHU_DAN_CU	vừa	\N	\N
-5298	SYNTHETIC: tiện ích 02-3	CHUNG_CU	lớn	\N	\N
-5299	SYNTHETIC: tiện ích 02-4	KHU_DAN_CU	nhỏ	\N	\N
-5300	SYNTHETIC: tiện ích 02-5	TRUONG_HOC	nhỏ	\N	\N
-5301	SYNTHETIC: tiện ích 02-6	TRUONG_HOC	lớn	\N	\N
-5302	SYNTHETIC: tiện ích 03-1	CHUNG_CU	vừa	\N	\N
-5303	SYNTHETIC: tiện ích 03-2	KHU_DAN_CU	lớn	\N	\N
-5304	SYNTHETIC: tiện ích 03-3	KHU_DAN_CU	vừa	\N	\N
-5305	SYNTHETIC: tiện ích 03-4	TRUONG_HOC	nhỏ	\N	\N
-5306	SYNTHETIC: tiện ích 03-5	CHUNG_CU	vừa	\N	\N
-5307	SYNTHETIC: tiện ích 03-6	TRUONG_HOC	nhỏ	\N	\N
-5308	SYNTHETIC: tiện ích 03-7	VAN_PHONG	lớn	\N	\N
-5309	SYNTHETIC: tiện ích 03-8	KHU_DAN_CU	nhỏ	\N	\N
-5310	SYNTHETIC: tiện ích 04-1	CHUNG_CU	lớn	\N	\N
-5311	SYNTHETIC: tiện ích 04-2	VAN_PHONG	lớn	\N	\N
-5312	SYNTHETIC: tiện ích 04-3	CHUNG_CU	nhỏ	\N	\N
-5313	SYNTHETIC: tiện ích 04-4	VAN_PHONG	lớn	\N	\N
-5314	SYNTHETIC: tiện ích 05-1	CHUNG_CU	nhỏ	\N	\N
-5315	SYNTHETIC: tiện ích 05-2	KHU_DAN_CU	nhỏ	\N	\N
-5316	SYNTHETIC: tiện ích 05-3	CHUNG_CU	lớn	\N	\N
-5317	SYNTHETIC: tiện ích 05-4	VAN_PHONG	nhỏ	\N	\N
-5318	SYNTHETIC: tiện ích 05-5	CHUNG_CU	nhỏ	\N	\N
-5319	SYNTHETIC: tiện ích 06-1	CHUNG_CU	vừa	\N	\N
-5320	SYNTHETIC: tiện ích 06-2	VAN_PHONG	nhỏ	\N	\N
-5321	SYNTHETIC: tiện ích 06-3	CHUNG_CU	vừa	\N	\N
-5322	SYNTHETIC: tiện ích 06-4	VAN_PHONG	vừa	\N	\N
-5323	SYNTHETIC: tiện ích 06-5	TRUONG_HOC	lớn	\N	\N
-5324	SYNTHETIC: tiện ích 07-1	KHU_DAN_CU	lớn	\N	\N
-5325	SYNTHETIC: tiện ích 07-2	CHUNG_CU	vừa	\N	\N
-5326	SYNTHETIC: tiện ích 07-3	TRUONG_HOC	vừa	\N	\N
-5327	SYNTHETIC: tiện ích 08-1	VAN_PHONG	nhỏ	\N	\N
-5328	SYNTHETIC: tiện ích 08-2	TRUONG_HOC	lớn	\N	\N
-5329	SYNTHETIC: tiện ích 08-3	CHUNG_CU	vừa	\N	\N
-5330	SYNTHETIC: tiện ích 08-4	KHU_DAN_CU	nhỏ	\N	\N
-5331	SYNTHETIC: tiện ích 08-5	CHUNG_CU	nhỏ	\N	\N
-5332	SYNTHETIC: tiện ích 08-6	VAN_PHONG	nhỏ	\N	\N
-5333	SYNTHETIC: tiện ích 09-1	VAN_PHONG	nhỏ	\N	\N
-5334	SYNTHETIC: tiện ích 09-2	KHU_DAN_CU	vừa	\N	\N
-5335	SYNTHETIC: tiện ích 10-1	TRUONG_HOC	lớn	\N	\N
-5336	SYNTHETIC: tiện ích 10-2	TRUONG_HOC	vừa	\N	\N
-5337	SYNTHETIC: tiện ích 10-3	CHUNG_CU	lớn	\N	\N
-5338	SYNTHETIC: tiện ích 10-4	VAN_PHONG	vừa	\N	\N
-5339	SYNTHETIC: tiện ích 11-1	VAN_PHONG	nhỏ	\N	\N
-5340	SYNTHETIC: tiện ích 11-2	VAN_PHONG	lớn	\N	\N
-5341	SYNTHETIC: tiện ích 11-3	VAN_PHONG	vừa	\N	\N
-5342	SYNTHETIC: tiện ích 11-4	CHUNG_CU	vừa	\N	\N
-5343	SYNTHETIC: tiện ích 11-5	KHU_DAN_CU	lớn	\N	\N
-5344	SYNTHETIC: tiện ích 11-6	VAN_PHONG	vừa	\N	\N
-5345	SYNTHETIC: tiện ích 11-7	TRUONG_HOC	nhỏ	\N	\N
-5346	SYNTHETIC: tiện ích 12-1	KHU_DAN_CU	nhỏ	\N	\N
-5347	SYNTHETIC: tiện ích 12-2	VAN_PHONG	nhỏ	\N	\N
-5348	SYNTHETIC: tiện ích 12-3	CHUNG_CU	vừa	\N	\N
-5349	SYNTHETIC: tiện ích 12-4	TRUONG_HOC	nhỏ	\N	\N
-5350	SYNTHETIC: tiện ích 13-1	TRUONG_HOC	vừa	\N	\N
-5351	SYNTHETIC: tiện ích 13-2	KHU_DAN_CU	vừa	\N	\N
-5352	SYNTHETIC: tiện ích 14-1	TRUONG_HOC	lớn	\N	\N
-5353	SYNTHETIC: tiện ích 14-2	CHUNG_CU	nhỏ	\N	\N
-5354	SYNTHETIC: tiện ích 14-3	KHU_DAN_CU	lớn	\N	\N
-5355	SYNTHETIC: tiện ích 15-1	TRUONG_HOC	vừa	\N	\N
-5356	SYNTHETIC: tiện ích 15-2	TRUONG_HOC	nhỏ	\N	\N
-5357	SYNTHETIC: tiện ích 15-3	KHU_DAN_CU	lớn	\N	\N
-5358	SYNTHETIC: tiện ích 16-1	TRUONG_HOC	vừa	\N	\N
-5359	SYNTHETIC: tiện ích 16-2	KHU_DAN_CU	nhỏ	\N	\N
-5360	SYNTHETIC: tiện ích 16-3	TRUONG_HOC	lớn	\N	\N
-5361	SYNTHETIC: tiện ích 16-4	TRUONG_HOC	nhỏ	\N	\N
-5362	SYNTHETIC: tiện ích 16-5	KHU_DAN_CU	nhỏ	\N	\N
-5363	SYNTHETIC: tiện ích 16-6	TRUONG_HOC	nhỏ	\N	\N
-5364	SYNTHETIC: tiện ích 16-7	CHUNG_CU	vừa	\N	\N
-\.
-
-
---
--- Data for Name: mat_bang_tien_ich; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.mat_bang_tien_ich (ma_mb, ma_ti, khoang_cach_di_bo_m) FROM stdin;
-1334	5293	726.0
-1334	5294	337.0
-1334	5295	525.0
-1335	5296	536.0
-1335	5297	42.0
-1335	5298	487.0
-1335	5299	470.0
-1335	5300	818.0
-1335	5301	91.0
-1336	5302	510.0
-1336	5303	241.0
-1336	5304	740.0
-1336	5305	569.0
-1336	5306	699.0
-1336	5307	562.0
-1336	5308	580.0
-1336	5309	604.0
-1337	5310	641.0
-1337	5311	805.0
-1337	5312	599.0
-1337	5313	764.0
-1338	5314	404.0
-1338	5315	692.0
-1338	5316	417.0
-1338	5317	712.0
-1338	5318	77.0
-1339	5319	317.0
-1339	5320	513.0
-1339	5321	536.0
-1339	5322	469.0
-1339	5323	193.0
-1340	5324	282.0
-1340	5325	830.0
-1340	5326	193.0
-1341	5327	106.0
-1341	5328	242.0
-1341	5329	180.0
-1341	5330	828.0
-1341	5331	676.0
-1341	5332	843.0
-1342	5333	325.0
-1342	5334	690.0
-1343	5335	83.0
-1343	5336	764.0
-1343	5337	801.0
-1343	5338	206.0
-1344	5339	677.0
-1344	5340	495.0
-1344	5341	178.0
-1344	5342	169.0
-1344	5343	106.0
-1344	5344	61.0
-1344	5345	292.0
-1345	5346	447.0
-1345	5347	413.0
-1345	5348	254.0
-1345	5349	555.0
-1346	5350	820.0
-1346	5351	379.0
-1347	5352	841.0
-1347	5353	558.0
-1347	5354	112.0
-1348	5355	325.0
-1348	5356	810.0
-1348	5357	231.0
-1349	5358	238.0
-1349	5359	193.0
-1349	5360	105.0
-1349	5361	51.0
-1349	5362	761.0
-1349	5363	554.0
-1349	5364	691.0
-\.
-
-
---
--- Name: doi_thu_ma_dt_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.doi_thu_ma_dt_seq', 4486, true);
-
-
---
--- Name: khu_vuc_ma_kv_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.khu_vuc_ma_kv_seq', 471, true);
-
-
---
--- Name: mat_bang_ma_mb_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.mat_bang_ma_mb_seq', 1349, true);
-
-
---
--- Name: tien_ich_ma_ti_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.tien_ich_ma_ti_seq', 5364, true);
-
-
---
--- PostgreSQL database dump complete
---
-
-\unrestrict heyzdHNSMeY3vpiW8hJPpS8589cyYnxUSBsslw4VU2XYYiBHaVuQA4eQWPz22wb
-
+COMMIT;

@@ -63,7 +63,7 @@ h1 { font-weight: 800; letter-spacing: -0.5px; }
 h1 + div [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] { opacity: 0.8; }
 [data-testid="stSidebar"] { border-right: 1px solid rgba(255, 255, 255, 0.08); }
 [data-testid="stSidebar"] [data-testid="stPageLink"] a { border-radius: 10px; padding: 0.5rem 0.75rem; transition: background .15s; }
-[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover { background: rgba(77, 163, 255, 0.12); }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover { background: rgba(255, 255, 255, 0.12); }
 [data-testid="stMetric"] {
     background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 12px; padding: 0.9rem 1.2rem;
@@ -77,7 +77,7 @@ h1 + div [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] 
 """
 
 # Màu tên bộ, chọn theo mã bộ nên cố định cho từng bộ.
-CARD_COLORS = ["#6cb4ff", "#7ed5b0", "#f2a56d", "#b99cff", "#f2919a"]
+CARD_COLORS = ["#ffffff", "#bfbfbf", "#8a8a8a", "#d9d9d9", "#707070"]
 
 # Mỗi thẻ bộ là một container có khóa bo_card_<mã>, nằm trong container bo_cards. Nút "Mở bộ" bên trong được kéo giãn
 # phủ cả thẻ và làm trong suốt, nên bấm ở đâu trên thẻ cũng mở bộ. Các thẻ cùng chiều cao; ngày tạo ở góc trên bên phải;
@@ -92,7 +92,7 @@ BO_CARD_CSS = """
     transition: border-color .15s, background .15s, transform .15s;
 }
 .st-key-bo_cards [class*="st-key-bo_card_"]:hover {
-    border-color: #4da3ff; background: rgba(77, 163, 255, 0.10); transform: translateY(-2px);
+    border-color: #ffffff; background: rgba(255, 255, 255, 0.10); transform: translateY(-2px);
 }
 .st-key-bo_cards [class*="st-key-bo_card_"] [data-testid="stElementContainer"]:has(button) {
     position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; margin: 0 !important;
@@ -298,7 +298,9 @@ def _normalized_scores(decision: pd.DataFrame) -> pd.DataFrame:
 
 def _style_chart(fig, height: int):
     fig.update_layout(template="plotly_dark", height=height, margin=dict(l=0, r=0, t=10, b=0),
-                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                      font=dict(color="#ffffff"),
+                      colorway=["#ffffff", "#bfbfbf", "#808080", "#404040", "#d9d9d9"])
     return fig
 
 
@@ -419,10 +421,10 @@ def _show_sensitivity(res: dict, ma_bo: int) -> None:
                "(mức thực nghiệm, không do mô hình quy định).")
     ranks, changes = _sensitivity_tables(res)
     st.subheader("Hạng theo từng kịch bản")
-    st.caption("Ô tô màu cam là mặt bằng đổi hạng so với xếp hạng gốc.")
+    st.caption("Ô tô màu xám đậm là mặt bằng đổi hạng so với xếp hạng gốc.")
     base_col = ranks["Hạng gốc"]
     styled = ranks.style.apply(lambda col: ["" if col.name == "Hạng gốc" or v == b else
-                                            "background-color: rgba(255, 166, 0, 0.35); font-weight: 700"
+                                            "background-color: rgba(255, 255, 255, 0.28); font-weight: 700"
                                             for v, b in zip(col, base_col)], axis=0)
     st.dataframe(styled, height="content")
     st.subheader("Mặt bằng đổi hạng và yếu tố gây ra")

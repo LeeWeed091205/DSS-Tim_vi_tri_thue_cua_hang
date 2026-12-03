@@ -1,13 +1,13 @@
 [theme]
 base = "dark"
-primaryColor = "#4da3ff"
-backgroundColor = "#0f141b"
-secondaryBackgroundColor = "#1a222d"
-textColor = "#e6edf5"
+primaryColor = "#ffffff"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#111111"
+textColor = "#ffffff"
 
 [theme.sidebar]
-backgroundColor = "#0a0f15"
-secondaryBackgroundColor = "#141b24"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#111111"
 
 [browser]
 gatherUsageStats = false
